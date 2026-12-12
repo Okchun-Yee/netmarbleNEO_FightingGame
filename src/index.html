@@ -7,7 +7,16 @@
   <link rel="icon" href="data:,">
   <style>
     html, body { height: 100%; margin: 0; overflow: hidden; background: #1b2130; }
+    body { color: #fff; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
     canvas { display: block; }
+    #hud { position: fixed; top: 20px; left: 4%; right: 4%; display: flex; gap: 8%; pointer-events: none; }
+    #hud > div { flex: 1; }
+    #hud > div:last-child { text-align: right; }
+    #hud span { display: block; margin-bottom: 4px; font-weight: bold; text-shadow: 0 1px 2px #000; }
+    #hud div div { display: flex; height: 18px; border: 2px solid #fff; background: #3b1f27; }
+    #hud > div:first-child div { justify-content: flex-end; }
+    #hud i { background: #f0b429; transition: width 0.12s; }
+    #debug { position: fixed; left: 4%; bottom: 12px; margin: 0; padding: 8px 12px; background: #000a; font: 13px/1.5 Consolas, monospace; pointer-events: none; }
   </style>
 </head>
 <body>
