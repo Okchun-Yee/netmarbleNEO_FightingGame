@@ -1,0 +1,12 @@
+{
+  "health": 1000,
+  "gravity": 25,
+  "stage": { "halfWidth": 6, "startDistance": 3 },
+  "pushbox": { "w": 0.6, "h": 1.5, "maxStep": 0.15 },
+  "inputBufferFrames": 8,
+  "blockDamageRate": 0.2,
+  "knockbackDamping": 0.85,
+  "airHitPopVelocity": 3,
+  "downFrames": 45,
+  "getupFrames": 24
+}

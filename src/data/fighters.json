@@ -1,0 +1,42 @@
+{
+  "swordsman": {
+    "name": "소드맨",
+    "model": "Characters/nino_swordsman/nino_swordsman.glb",
+    "walkSpeed": 3.2,
+    "backSpeed": 2.4,
+    "jumpVelocity": 10,
+    "jumpSpeed": 3.5,
+    "hurtbox": { "x": 0, "y": 0.88, "w": 0.7, "h": 1.75 },
+    "moves": {
+      "light": {
+        "clip": "sword_thrust",
+        "clipHitTime": 0.1,
+        "startup": 6, "active": 4, "recovery": 12,
+        "damage": 40,
+        "hitbox": { "x": 0.75, "y": 0.8, "w": 1.0, "h": 0.5 },
+        "hitstun": 20, "blockstun": 10,
+        "knockback": 4
+      },
+      "heavy": {
+        "clip": "melee_hook",
+        "clipHitTime": 0.267,
+        "startup": 16, "active": 5, "recovery": 24,
+        "damage": 90,
+        "hitbox": { "x": 0.8, "y": 0.9, "w": 1.1, "h": 1.1 },
+        "hitstun": 30, "blockstun": 16,
+        "knockback": 7
+      }
+    },
+    "clips": {
+      "idle": { "name": "shield_idle", "loop": true },
+      "walk": { "name": "swordsman_walk", "loop": true, "speed": 1.4 },
+      "jump": { "name": "jump_air", "loop": true },
+      "block": { "name": "swordsman_block", "from": 0.6, "to": 1.2 },
+      "blockstun": { "name": "swordsman_block", "from": 0.5, "to": 1.2 },
+      "hitstun": { "name": "hit", "from": 0.07, "to": 0.13, "speed": 0.5 },
+      "down": { "name": "hit", "from": 0.13, "to": 0.8 },
+      "getup": { "name": "hit", "from": 0.45, "to": 0.1 },
+      "ko": { "name": "death", "from": 0.2, "to": 1.6 }
+    }
+  }
+}

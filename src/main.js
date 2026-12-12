@@ -1,36 +1,55 @@
-// 환경 확인용 임시 화면: 리소스 로딩과 애니메이션 재생이 되는지만 본다.
-// 게임 구현을 시작하면 이 파일의 내용은 교체한다.
-import * as THREE from 'three';
+// M1: 소드맨 대 허수아비 연습 화면
+import fighterData from './data/fighters.json' with { type: 'json' };
+import { Keyboard } from './core/input.js';
+import { Loop } from './core/loop.js';
+import { Battle } from './game/battle.js';
+import { Training } from './game/training.js';
+import { DebugView } from './render/debugView.js';
+import { FighterView } from './render/fighterView.js';
 import { loadModel } from './render/resources.js';
+import { SceneView } from './render/scene.js';
+import { Hud } from './ui/hud.js';
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-document.body.append(renderer.domElement);
+const { swordsman } = fighterData;
 
-const scene = new THREE.Scene();
-scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 3));
+const battle = new Battle(swordsman, swordsman);
+const training = new Training();
+const keyboard = new Keyboard();
 
-const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
-camera.position.set(0, 1.4, 4);
-camera.lookAt(0, 0.9, 0);
+const view = new SceneView();
+const model = await loadModel(swordsman.model);
+const fighterViews = [
+  new FighterView(model, swordsman),
+  new FighterView(model, swordsman, { tint: 0x8a8f9c }),
+];
+view.scene.add(...fighterViews.map((v) => v.object));
+const debugView = new DebugView(view.scene);
+const hud = new Hud([swordsman.name, '허수아비']);
 
-function resize() {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setPixelRatio(devicePixelRatio);
-  renderer.setSize(innerWidth, innerHeight);
-}
-addEventListener('resize', resize);
-resize();
+const loop = new Loop(
+  () => {
+    battle.step([keyboard.read(), training.command(battle)]);
+    if (training.shouldReset(battle)) battle.reset();
+  },
+  (alpha, dt) => {
+    battle.fighters.forEach((fighter, i) => fighterViews[i].update(fighter, alpha, dt));
+    hud.update(battle.fighters);
+    debugView.update(battle, training, loop.paused);
+    view.render(...fighterViews.map((v) => v.object.position));
+  },
+);
 
-const gltf = await loadModel('Characters/nino_swordsman/nino_swordsman.glb');
-scene.add(gltf.scene);
-
-const mixer = new THREE.AnimationMixer(gltf.scene);
-mixer.clipAction(THREE.AnimationClip.findByName(gltf.animations, 'idle')).play();
-
-let last = performance.now();
-renderer.setAnimationLoop((now) => {
-  mixer.update((now - last) / 1000);
-  last = now;
-  renderer.render(scene, camera);
+const debugKeys = {
+  F2: () => debugView.toggle(),
+  KeyT: () => training.nextMode(),
+  KeyR: () => battle.reset(),
+  KeyP: () => (loop.paused = !loop.paused),
+  Period: () => loop.paused && loop.stepOnce(),
+};
+addEventListener('keydown', (event) => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.repeat && event.code !== 'Period') return;
+  debugKeys[event.code]?.();
 });
+
+loop.start();

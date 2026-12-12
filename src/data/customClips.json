@@ -1,0 +1,79 @@
+{
+  "sword_thrust": {
+    "base": "shield_idle",
+    "duration": 0.833,
+    "keys": [
+      {
+        "time": 0.04,
+        "height": -0.03,
+        "bones": {
+          "Hips": [4, -40, 2],
+          "Head": [0, 32, -1],
+          "RightArm": [48, 0, 90],
+          "RightForeArm": [0, 85, 0],
+          "RightHand": [0, -30, 0],
+          "LeftArm": [-60, 0, -90],
+          "LeftForeArm": [0, -10, 0],
+          "LeftUpLeg": [-20, 0, 0],
+          "LeftLeg": [18, 0, 0],
+          "RightUpLeg": [-2, 0, 0],
+          "RightLeg": [14, 0, 0]
+        }
+      },
+      {
+        "time": 0.1,
+        "height": -0.07,
+        "bones": {
+          "Hips": [12, 22, 0],
+          "Head": [-10, -18, 0],
+          "RightArm": [-24, 0, 90],
+          "RightForeArm": [0, 18, 0],
+          "RightHand": [0, -30, 0],
+          "LeftArm": [10, 0, -90],
+          "LeftForeArm": [0, -50, 0],
+          "LeftUpLeg": [-48, 0, 0],
+          "LeftLeg": [36, 0, 0],
+          "RightUpLeg": [18, 0, 0],
+          "RightLeg": [6, 0, 0],
+          "RightFoot": [-18, 0, 0]
+        }
+      },
+      {
+        "time": 0.2,
+        "height": -0.08,
+        "bones": {
+          "Hips": [14, 25, 0],
+          "Head": [-12, -20, 0],
+          "RightArm": [-28, 0, 90],
+          "RightForeArm": [0, 14, 0],
+          "RightHand": [0, -28, 0],
+          "LeftArm": [14, 0, -90],
+          "LeftForeArm": [0, -50, 0],
+          "LeftUpLeg": [-50, 0, 0],
+          "LeftLeg": [36, 0, 0],
+          "RightUpLeg": [18, 0, 0],
+          "RightLeg": [8, 0, 0],
+          "RightFoot": [-20, 0, 0]
+        }
+      },
+      {
+        "time": 0.4,
+        "height": -0.03,
+        "bones": {
+          "Hips": [8, -12, 1],
+          "Head": [-3, 8, 0],
+          "RightArm": [12, 0, 90],
+          "RightForeArm": [0, 45, 0],
+          "RightHand": [0, -12, 0],
+          "LeftArm": [-35, 0, -90],
+          "LeftForeArm": [0, -10, 0],
+          "LeftUpLeg": [-24, 0, 0],
+          "LeftLeg": [16, 0, 0],
+          "RightUpLeg": [4, 0, 0],
+          "RightLeg": [6, 0, 0],
+          "RightFoot": [-6, 0, 0]
+        }
+      }
+    ]
+  }
+}
