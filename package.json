@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "node tools/build.mjs --dev",
     "build": "node tools/build.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "frames": "node tools/frames.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

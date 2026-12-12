@@ -23,13 +23,20 @@ export class InputBuffer {
   // 최근 window 프레임 안에 눌렀고 아직 쓰지 않은 버튼 중 가장 나중 것을 꺼낸다.
   // 기록은 콤보 판정을 위해 지우지 않고, 같은 버튼 묶음의 이전 입력까지 사용한 것으로 표시한다.
   takePress(buttons, frame, window) {
-    const candidates = this.events.filter(
-      (e) => e.type === 'press' && !e.used && buttons.includes(e.button),
-    );
+    const candidates = this.#unused(buttons);
     const latest = candidates.at(-1);
     if (!latest || frame - latest.frame > window) return null;
     for (const event of candidates) event.used = true;
-    return latest.button;
+    return latest;
+  }
+
+  // 아직 쓰지 않은 입력 중 가장 먼저 누른 것. 콤보는 누른 순서대로 하나씩 이어 간다.
+  firstPress(buttons) {
+    return this.#unused(buttons)[0] ?? null;
+  }
+
+  #unused(buttons) {
+    return this.events.filter((e) => e.type === 'press' && !e.used && buttons.includes(e.button));
   }
 
   clear() {

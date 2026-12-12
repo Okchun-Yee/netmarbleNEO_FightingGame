@@ -1,16 +1,68 @@
 // 기술 실행기. 프레임 데이터는 fighters.json의 moves에 있다.
 
-export function startMove(fighter, id) {
+export function startMove(fighter, id, { chained = false } = {}) {
+  const data = fighter.data.moves[id];
+  const move = chained && data.chainStartup ? chainedMove(data) : data;
   fighter.enter('attack');
-  fighter.move = fighter.data.moves[id];
-  fighter.moveConnected = false;
-  fighter.vx = 0;
+  fighter.move = move;
+  fighter.moveId = id;
+  // 이어 치는 공격은 앞선 타격에 밀려난 만큼 따라붙는다.
+  fighter.vx = fighter.facing * ((chained && move.chainLunge) || move.lunge || 0);
+}
+
+// 콤보로 이어 칠 때는 발동이 chainStartup으로 짧아진다. 그래서 강공격을 처음부터 쓰는 것은 느려서
+// 위험하지만, 약공격을 맞힌 뒤에 잇는 강공격은 콤보가 된다.
+function chainedMove(move) {
+  const skipped = move.startup - move.chainStartup;
+  const shift = (list) => list?.map((item) => ({ ...item, frame: Math.max(0, item.frame - skipped) }));
+  return { ...move, startup: move.chainStartup, spawns: shift(move.spawns), fx: shift(move.fx) };
+}
+
+// 점프 공격을 시작한다. 발동이 끝나면 updateAirMove가 떨어뜨린다.
+export function startAirMove(fighter, id) {
+  const { vx } = fighter;
+  startMove(fighter, id);
+  fighter.vx = fighter.move.hover ? 0 : vx;
+  if (fighter.move.hover) fighter.vy = 0;
+}
+
+// 착지 경직까지 모두 끝났으면 true
+export function updateAirMove(fighter) {
+  const { move, stateFrame } = fighter;
+  if (fighter.grounded) {
+    fighter.landedAt ??= stateFrame;
+    return stateFrame - fighter.landedAt >= move.recovery;
+  }
+  if (stateFrame === move.startup) fighter.vy = Math.min(fighter.vy, -move.fallSpeed);
+  return false;
 }
 
 export const moveLength = ({ startup, active, recovery }) => startup + active + recovery;
 
-// 지금 공격 판정이 있으면 월드 좌표 박스를, 없으면 null을 준다. 한 기술은 한 번만 맞는다.
-export function activeHitbox(fighter) {
-  if (fighter.movePhase !== 'active' || fighter.moveConnected) return null;
-  return fighter.worldBox(fighter.move.hitbox);
+// 여러 번 때리는 기술은 hits에 타격마다 다른 값만 적고, 나머지는 기술의 값을 쓴다.
+// 투사체만 쏘는 기술은 hitbox가 없다.
+function hitsOf(move) {
+  if (move.hits) return move.hits.map((hit) => ({ ...move, ...hit }));
+  return move.hitbox ? [{ ...move, frame: move.startup }] : [];
+}
+
+// 지금 나와 있는 타격 { hit, index, box }. 이미 맞힌 타격은 connected가 true다.
+export function currentHit(fighter) {
+  if (fighter.movePhase !== 'active') return null;
+  const frame = fighter.stateFrame;
+  const hits = hitsOf(fighter.move);
+  const index = hits.findIndex((hit) => frame >= hit.frame && frame < hit.frame + hit.active);
+  if (index < 0) return null;
+  const hit = hits[index];
+  return {
+    hit,
+    index,
+    box: fighter.worldBox(hit.hitbox),
+    connected: index <= fighter.connectedHit,
+  };
+}
+
+// 판정이 앞으로 닿는 거리 (m)
+export function moveReach(move) {
+  return Math.max(0, ...hitsOf(move).map(({ hitbox }) => hitbox.x + hitbox.w / 2));
 }

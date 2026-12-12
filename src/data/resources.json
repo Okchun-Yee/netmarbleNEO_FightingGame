@@ -1,3 +1,26 @@
 [
-  "Characters/nino_swordsman/nino_swordsman.glb"
+  "Characters/nino_swordsman/nino_swordsman.glb",
+  "Characters/nino_witch/nino_witch.glb",
+  "Characters/imagen_kona/imagen_kona.glb",
+  "Icons/Thumbnail_character/소드맨_0.webp",
+  "Icons/Thumbnail_character/위치_0.webp",
+  "VFX/vfx_sheets.json",
+  "VFX/dust_puff.png",
+  "VFX/hit_spark.png",
+  "VFX/sparkle.png",
+  "VFX/swordsman_dark_punisher.png",
+  "VFX/swordsman_parry.png",
+  "VFX/swordsman_shield_guard.png",
+  "VFX/swordsman_slash_wide.png",
+  "VFX/swordsman_sword_wave.png",
+  "VFX/swordsman_thrust.png",
+  "VFX/witch_cast_glow.png",
+  "VFX/witch_fire_ball.png",
+  "VFX/witch_fire_burst.png",
+  "VFX/witch_ice_burst.png",
+  "VFX/witch_ice_shard.png",
+  "VFX/witch_magic_bolt.png",
+  "VFX/witch_magic_burst.png",
+  "VFX/witch_magic_circle.png",
+  "VFX/witch_meteor.png"
 ]

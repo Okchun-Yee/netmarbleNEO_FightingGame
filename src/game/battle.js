@@ -3,6 +3,7 @@ import { STEP } from '../core/loop.js';
 import { Fighter } from './fighter.js';
 import { updateState } from './combatFsm.js';
 import { resolveHits } from './hit.js';
+import { Projectile } from './projectile.js';
 
 const { stage, pushbox } = balance;
 const clampToStage = (x) => Math.max(-stage.halfWidth, Math.min(stage.halfWidth, x));
@@ -16,35 +17,79 @@ export class Battle {
 
   reset() {
     this.frame = 0;
-    this.events = []; // 이번 프레임에 일어난 타격과 막기
+    this.freeze = 0; // 특수공격 컷인 때문에 멈춰 있을 남은 프레임
+    this.projectiles = [];
+    this.events = []; // 이번 프레임에 일어난 일 (hit, block, parry, spawn, vanish, special)
     this.fighters[0].reset(-stage.startDistance / 2, 1);
     this.fighters[1].reset(stage.startDistance / 2, -1);
   }
 
+  get isOver() {
+    return this.fighters.some((f) => f.state === 'ko');
+  }
+
   step(commands) {
     const [a, b] = this.fighters;
-    this.frame++;
-    for (const fighter of this.fighters) {
-      fighter.prevX = fighter.x;
-      fighter.prevY = fighter.y;
+    this.events = [];
+    for (const object of [...this.fighters, ...this.projectiles]) {
+      object.prevX = object.x;
+      object.prevY = object.y;
     }
+    if (this.freeze > 0) {
+      // 멈춰 있는 동안 누른 입력도 풀린 직후에 쓸 수 있게 기록한다.
+      this.fighters.forEach((f, i) => f.buffer.record(commands[i], this.frame, f.facing));
+      this.freeze--;
+      return;
+    }
+
+    this.frame++;
     updateState(a, commands[0], b, this.frame);
     updateState(b, commands[1], a, this.frame);
     this.fighters.forEach(move);
     separate(a, b);
-    this.events = resolveHits(this.fighters);
+    for (const projectile of this.projectiles) projectile.step();
+    this.#spawn(a, b);
+    this.#spawn(b, a);
+    this.events.push(...resolveHits(this.fighters, this.projectiles, this.frame));
+    this.#removeProjectiles();
+
+    for (const fighter of this.fighters) {
+      if (fighter.move?.cutin && fighter.stateFrame === 0) {
+        this.freeze = balance.cutinFrames;
+        this.events.push({ type: 'special', fighter });
+      }
+    }
+  }
+
+  #spawn(fighter, opponent) {
+    for (const spawn of fighter.move?.spawns ?? []) {
+      if (spawn.frame !== fighter.stateFrame) continue;
+      const projectile = new Projectile(fighter, spawn, opponent);
+      this.projectiles.push(projectile);
+      this.events.push({ type: 'spawn', projectile });
+    }
+  }
+
+  // 맞았거나 사거리가 끝난 투사체를 없앤다.
+  #removeProjectiles() {
+    for (const projectile of this.projectiles) {
+      if (!projectile.done && !projectile.expired) continue;
+      projectile.done = true;
+      this.events.push({ type: 'vanish', projectile });
+    }
+    this.projectiles = this.projectiles.filter((p) => !p.done);
   }
 }
 
-// 밀려나는 중인 상태에서는 속도가 서서히 줄어든다. 공격 중에는 벽 앞 반동만 있다.
-const SLIDING = new Set(['attack', 'hitstun', 'blockstun', 'down', 'getup', 'ko']);
+// 이 상태에서는 밀려나거나 파고드는 속도가 서서히 줄어든다.
+const SLIDING = new Set(['attack', 'hitstun', 'blockstun', 'parried', 'down', 'getup', 'ko']);
 
 function move(fighter) {
   fighter.x = clampToStage(fighter.x + fighter.vx * STEP);
   if (fighter.grounded && SLIDING.has(fighter.state)) fighter.vx *= balance.knockbackDamping;
 
   if (!fighter.grounded || fighter.vy > 0) {
-    fighter.vy -= balance.gravity * STEP;
+    if (!fighter.hovering) fighter.vy -= balance.gravity * STEP;
     fighter.y = Math.max(0, fighter.y + fighter.vy * STEP);
     if (fighter.grounded) fighter.vy = 0;
   }

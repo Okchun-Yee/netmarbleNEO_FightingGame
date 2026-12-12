@@ -1,0 +1,63 @@
+import { action, condition, selector, sequence, weightedRandom } from './bt.js';
+
+// 모든 상대가 함께 쓰는 트리 (GDD 7-2). 위에 있을수록 먼저 판단한다.
+// 상대별 차이는 opponents.json의 수치(personality)로만 만든다.
+
+const act = (name) => action(({ executor }) => executor[name]());
+const attack = (button) => action(({ executor }) => executor.attack(button));
+
+const ACTIONS = {
+  light: attack('light'),
+  heavy: attack('heavy'),
+  special: attack('special'),
+  guard: act('guard'),
+  retreat: act('retreat'),
+  jump: act('jump'),
+  wait: act('wait'),
+  ignore: () => false,
+};
+
+const isNewThreat = condition((c) => c.threat !== null && c.threat !== c.memory.threat);
+const isNewCounter = condition((c) => c.counter !== null && c.counter !== c.memory.counter);
+const rememberCounter = action((c) => (c.memory.counter = c.counter));
+const rememberThreat = action((c) => (c.memory.threat = c.threat));
+
+export const tree = selector(
+  // 1. 경직, 피격, 공격 중에는 할 수 있는 일이 없다.
+  sequence(condition((c) => !c.free), act('stop')),
+
+  // 막은 공격의 빈틈이 크면 바로 반격한다 (3번 기회 공격의 하나). 한 번 막을 때 한 번만 판단한다.
+  sequence(
+    isNewCounter,
+    rememberCounter,
+    weightedRandom((c) => c.personality.counter, ACTIONS),
+  ),
+
+  // 2. 위협 대응: 같은 공격에는 한 번만 판단한다.
+  sequence(isNewThreat, rememberThreat, weightedRandom((c) => c.personality.threat, ACTIONS)),
+
+  // 이미 정한 행동이 있으면 끝날 때까지 이어 간다.
+  condition((c) => c.executor.busy),
+
+  // 3. 기회 공격: 상대가 굳어 있고 닿는 거리면 공격 간격을 기다리지 않는다.
+  sequence(
+    condition((c) => c.foeOpen && c.inRange('light')),
+    weightedRandom((c) => c.personality.punish, ACTIONS),
+  ),
+
+  // 4. 거리 조절. 쓰러진 상대에게는 붙지 않고 기다린다.
+  sequence(
+    condition((c) => !c.foeDown && c.distance > c.personality.preferredDistance[1]),
+    act('approach'),
+  ),
+  sequence(condition((c) => c.distance < c.personality.preferredDistance[0]), act('retreat')),
+
+  // 5. 견제
+  sequence(
+    condition((c) => !c.foeDown && c.executor.canAttack && c.inRange('light')),
+    weightedRandom((c) => c.personality.neutral, ACTIONS),
+  ),
+
+  // 6. 대기
+  act('wait'),
+);

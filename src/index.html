@@ -10,12 +10,27 @@
     body { color: #fff; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
     canvas { display: block; }
     #hud { position: fixed; top: 20px; left: 4%; right: 4%; display: flex; gap: 8%; pointer-events: none; }
-    #hud > div { flex: 1; }
-    #hud > div:last-child { text-align: right; }
-    #hud span { display: block; margin-bottom: 4px; font-weight: bold; text-shadow: 0 1px 2px #000; }
-    #hud div div { display: flex; height: 18px; border: 2px solid #fff; background: #3b1f27; }
+    #hud > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+    #hud > div:last-child { align-items: flex-end; }
+    #hud span { margin-bottom: 4px; font-weight: bold; text-shadow: 0 1px 2px #000; }
+    #hud div div { display: flex; box-sizing: border-box; border: 2px solid #fff; background: #3b1f27; }
     #hud > div:first-child div { justify-content: flex-end; }
+    #hud .health { width: 100%; height: 22px; }
+    #hud .gauge { width: 60%; height: 12px; margin-top: 4px; border-width: 1px; background: #1c2440; }
     #hud i { background: #f0b429; transition: width 0.12s; }
+    #hud .gauge i { background: #4fa8ff; }
+    #hud .gauge.full { box-shadow: 0 0 10px #8fd0ff; }
+    #hud .gauge.full i { background: #bfe6ff; }
+    #hud b { margin-top: 10px; font-size: 26px; text-shadow: 0 2px 4px #000; transition: opacity 0.15s; }
+    #message { position: fixed; inset: 0; display: grid; place-items: center; font-size: 84px; font-weight: bold; text-shadow: 0 4px 12px #000; pointer-events: none; }
+    #cutin { position: fixed; inset: 0; display: none; place-items: center; overflow: hidden; background: #060912b0; pointer-events: none; }
+    #cutin.show { display: grid; }
+    #cutin div { position: relative; width: 120%; height: 44%; overflow: hidden; transform: rotate(-4deg); background: linear-gradient(90deg, #14264f, #3f74c9 45%, #14264f); border-block: 6px solid #fff; animation: cutin-band 0.14s ease-out; }
+    #cutin img { position: absolute; top: -6%; height: 290%; transform: rotate(4deg); animation: cutin-slide 0.9s cubic-bezier(0.1, 0.9, 0.3, 1); }
+    #cutin.left img { left: 22%; --from: -60vw; }
+    #cutin.right img { right: 22%; --from: 60vw; }
+    @keyframes cutin-band { from { height: 0; } }
+    @keyframes cutin-slide { from { translate: var(--from) 0; } }
     #debug { position: fixed; left: 4%; bottom: 12px; margin: 0; padding: 8px 12px; background: #000a; font: 13px/1.5 Consolas, monospace; pointer-events: none; }
   </style>
 </head>
