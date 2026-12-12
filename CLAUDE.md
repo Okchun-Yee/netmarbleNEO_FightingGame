@@ -23,5 +23,6 @@
 
 ## Git
 - Git Flow: `main`(제출본) / `develop`(매일 플레이 가능 상태 유지) / `feature/*` / `release/*` / `hotfix/*`
+- 세션이 `claude/*` 브랜치나 `main`에서 시작됐으면, 작업 전에 최신 `develop`에서 개발 계획서에 적힌 `feature/*` 브랜치를 만들어 옮긴 뒤 시작합니다.
 - 커밋 메시지는 `feat:` `fix:` `docs:` `chore:` `refactor:` 접두어와 한국어 본문으로 씁니다.
 - 커밋 전에 `git status`로 리소스 파일이 섞이지 않았는지 확인합니다.
