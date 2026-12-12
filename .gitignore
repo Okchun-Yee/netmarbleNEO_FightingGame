@@ -1,0 +1,56 @@
+# 비공개 폴더: 절대 커밋하지 않는다
+/resources/
+/private/
+/dist/
+
+# 리소스 파일이 다른 폴더로 복사돼도 올라가지 않게 확장자로도 막는다
+*.glb
+*.gltf
+*.fbx
+*.bin
+*.gz
+*.zip
+*.7z
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.mp3
+*.wav
+*.ogg
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.pdf
+
+# 리소스팩의 텍스트 파일. 직접 만든 데이터에는 이 이름을 쓰지 않는다
+*_anims.json
+characters.json
+vfx_sheets.json
+fx_events.json
+blocks.json
+map_*.json
+00_시작하기.txt
+
+# 리소스팩을 원래 이름으로 다시 풀었을 때
+*리소스팩*
+
+# 리소스가 들어간 HTML(빌드 결과, 뷰어)이 dist/ 밖에 생겨도 막는다. 개발용 진입점만 허용
+*.html
+!/src/index.html
+
+# 의존성, 로그, 로컬 설정
+node_modules/
+*.log
+.env
+.env.*
+.claude/
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
