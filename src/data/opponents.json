@@ -1,0 +1,12 @@
+{
+  "kona": {
+    "fighter": "kona",
+    "reactionFrames": 24,
+    "preferredDistance": [0.9, 1.5],
+    "attackInterval": [35, 75],
+    "threat": { "guard": 50, "retreat": 10, "jump": 5, "ignore": 35 },
+    "counter": { "light": 50, "ignore": 50 },
+    "punish": { "light": 55, "heavy": 35, "wait": 10 },
+    "neutral": { "light": 60, "heavy": 20, "guard": 10, "wait": 10 }
+  }
+}

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { isInvulnerable } from '../game/hit.js';
-import { moveLength } from '../game/moves.js';
-import { DUMMY_MODES } from '../game/training.js';
+import { currentHit, moveLength } from '../game/moves.js';
 import balance from '../data/balance.json' with { type: 'json' };
 
 const COLORS = { push: 0xf2d24b, hurt: 0x59e08a, hit: 0xff4d4d };
@@ -13,6 +12,7 @@ export class DebugView {
     this.group.visible = false;
     scene.add(this.group);
     this.boxes = [createBoxes(this.group), createBoxes(this.group)];
+    this.projectileBoxes = Array.from({ length: 8 }, () => createBoxes(this.group).hit);
 
     this.text = document.createElement('pre');
     this.text.id = 'debug';
@@ -25,7 +25,7 @@ export class DebugView {
     this.text.hidden = !this.group.visible;
   }
 
-  update(battle, training, paused) {
+  update(battle, opponentLabel, paused) {
     if (!this.group.visible) return;
 
     const { w, h } = balance.pushbox;
@@ -33,16 +33,16 @@ export class DebugView {
       place(this.boxes[i].push, fighter.worldBox({ x: 0, y: h / 2, w, h }));
       place(this.boxes[i].hurt, isInvulnerable(fighter) ? null : fighter.worldBox(fighter.data.hurtbox));
       // 이미 맞힌 뒤에도 판정 구간 동안은 계속 보여 준다.
-      const active = fighter.movePhase === 'active';
-      place(this.boxes[i].hit, active ? fighter.worldBox(fighter.move.hitbox) : null);
+      place(this.boxes[i].hit, currentHit(fighter)?.box ?? null);
     });
+    this.projectileBoxes.forEach((box, i) => place(box, battle.projectiles[i]?.box ?? null));
 
     this.text.textContent = [
       `frame ${battle.frame}${paused ? '  [일시정지]' : ''}   거리 ${distance(battle)}m`,
       ...battle.fighters.map((f, i) => `${i + 1}P ${describe(f)}`),
-      `허수아비: ${DUMMY_MODES[training.mode]}`,
+      opponentLabel,
       '노랑 밀어내기 · 초록 피격 · 빨강 공격',
-      'F2 디버그 · T 허수아비 · R 초기화 · P 일시정지 · . 한 프레임',
+      '1 소드맨 · 2 위치 · T 상대 바꾸기 · G 게이지 채우기 · R 초기화 · P 일시정지 · . 한 프레임 · F2 디버그',
     ].join('\n');
   }
 }
@@ -52,8 +52,8 @@ const distance = ({ fighters: [a, b] }) => Math.abs(a.x - b.x).toFixed(2);
 function describe(f) {
   let length = '';
   if (f.move) length = `/${moveLength(f.move)} ${f.movePhase}`;
-  else if (f.state === 'hitstun' || f.state === 'blockstun') length = `/${f.stunFrames}`;
-  return `${f.state} ${f.stateFrame}${length}  hp ${f.health}  x ${f.x.toFixed(2)} y ${f.y.toFixed(2)}`;
+  else if (['hitstun', 'blockstun', 'parried'].includes(f.state)) length = `/${f.stunFrames}`;
+  return `${f.state} ${f.stateFrame}${length}  hp ${f.health}  게이지 ${f.gauge}  콤보 [${f.chain.inputs.map((i) => i.button).join(' ')}]  x ${f.x.toFixed(2)} y ${f.y.toFixed(2)}`;
 }
 
 function createBoxes(parent) {
@@ -68,6 +68,7 @@ function createBoxes(parent) {
         new THREE.LineBasicMaterial({ color, depthTest: false, transparent: true }),
       );
       box.renderOrder = 1;
+      box.visible = false;
       parent.add(box);
       return [name, box];
     }),

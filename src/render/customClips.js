@@ -6,10 +6,13 @@ const HIPS = 'mixamorigHips';
 
 // 리소스팩에 없는 동작을 customClips.json의 키 자세로 만든다.
 // base 동작의 첫 자세에서 시작해 같은 자세로 끝나고, 키에 없는 뼈는 base 자세를 유지한다.
+// names에 있는 것만 만든다. 모델마다 기준 동작이 다르기 때문이다.
 //   bones  뼈마다 로컬 회전 [x, y, z] (도)
 //   height 골반 높이 변화 (m)
-export function createCustomClips(animations) {
-  return Object.entries(customClips).map(([name, spec]) => createClip(name, spec, animations));
+export function createCustomClips(names, animations) {
+  return names
+    .filter((name) => name in customClips)
+    .map((name) => createClip(name, customClips[name], animations));
 }
 
 export function createClip(name, { base, duration, keys }, animations) {

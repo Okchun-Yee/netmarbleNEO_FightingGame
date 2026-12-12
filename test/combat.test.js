@@ -71,7 +71,7 @@ test('점프로 상대를 넘으면 착지 후 서로 돌아본다', () => {
   assert.deepEqual([a.facing, b.facing], [-1, 1]);
 });
 
-for (const [id, move] of Object.entries(swordsman.moves)) {
+for (const [id, move] of Object.entries({ light, heavy })) {
   test(`${id}: 발동 프레임 뒤에 한 번만 맞고 데미지와 경직이 적용된다`, () => {
     const { battle, a, b } = setup();
     battle.step([press(id), NONE]);
@@ -135,14 +135,15 @@ test('같은 프레임에 서로 때리면 둘 다 맞는다', () => {
 });
 
 test('경직이 끝나기 직전에 누른 공격은 이어서 나가고, 너무 일찍 누르면 버려진다', () => {
+  // 강 → 약은 콤보 표에 없으므로 강공격의 경직을 끝까지 받는다.
   for (const [early, expected] of [[4, 'attack'], [balance.inputBufferFrames + 4, 'idle']]) {
     const { battle, a } = setup(4);
-    battle.step([press('light'), NONE]);
-    run(battle, moveLength(light) - early - 1);
     battle.step([press('heavy'), NONE]);
+    run(battle, moveLength(heavy) - early - 1);
+    battle.step([press('light'), NONE]);
     run(battle, early);
     assert.equal(a.state, expected);
-    if (expected === 'attack') assert.equal(a.move, heavy);
+    if (expected === 'attack') assert.equal(a.move, light);
   }
 });
 

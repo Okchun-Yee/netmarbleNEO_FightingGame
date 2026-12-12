@@ -9,19 +9,26 @@ const YAW = THREE.MathUtils.degToRad(75);
 
 // Fighter 상태를 읽어 모델의 위치와 동작을 맞춘다. 로직에는 아무 영향도 주지 않는다.
 export class FighterView {
-  #current = null; // { action, spec }
+  #current = null; // { name, action, variant }
   #previous = null;
   #blend = 1;
   #loopTime = 0;
+  #actionId = null;
 
   constructor(gltf, data, { tint } = {}) {
     this.data = data;
-    const clips = [...gltf.animations, ...createCustomClips(gltf.animations)];
-    this.clips = new Map(clips.map((clip) => [clip.name, withoutRootMotion(clip)]));
+    const clips = [...gltf.animations, ...createCustomClips(usedClips(data), gltf.animations)];
+    // 같은 동작이 이어질 때도 부드럽게 섞을 수 있도록 두 벌씩 둔다.
+    this.clips = new Map(
+      clips.map((clip) => [clip.name, [withoutRootMotion(clip), withoutRootMotion(clip)]]),
+    );
 
     const model = clone(gltf.scene);
     model.rotation.y = YAW;
     model.traverse((node) => {
+      if (node.name.startsWith('weapon_')) {
+        node.visible = data.weapons.some((weapon) => node.name.startsWith(weapon));
+      }
       if (!node.isMesh) return;
       node.frustumCulled = false; // 스킨 메시는 동작에 따라 경계가 달라져 잘못 잘릴 수 있다.
       if (tint) {
@@ -29,6 +36,7 @@ export class FighterView {
         node.material.color.multiply(new THREE.Color(tint));
       }
     });
+    this.model = model;
     this.mixer = new THREE.AnimationMixer(model);
 
     // 좌우 반전은 회전이 아니라 거울 반전으로 해서 어느 쪽을 봐도 같은 면이 보이게 한다.
@@ -43,14 +51,19 @@ export class FighterView {
       0,
     );
     this.object.scale.x = fighter.facing;
-
-    const spec = fighter.move
-      ? { name: fighter.move.clip }
-      : this.data.clips[fighter.state];
-    if (spec.name !== this.#current?.name) this.#play(spec.name);
-
     const frame = Math.max(0, fighter.stateFrame - 1 + alpha);
-    this.#current.action.time = this.#clipTime(fighter, spec, frame, dt);
+    this.model.position.y = liftHeight(fighter.move, frame);
+
+    const { move, landedAt } = fighter;
+    const landed = landedAt !== null;
+    const spec = landed ? move.landClip : move ? { name: move.clip } : this.data.clips[fighter.state];
+    const newMove = move && fighter.actionId !== this.#actionId;
+    if (spec.name !== this.#current?.name || newMove) this.#play(spec.name);
+    this.#actionId = fighter.actionId;
+
+    this.#current.action.time = landed
+      ? this.#clipTime(null, spec, frame - landedAt, dt)
+      : this.#clipTime(fighter, spec, frame, dt);
 
     this.#blend = Math.min(1, this.#blend + dt / BLEND_SECONDS);
     this.#current.action.setEffectiveWeight(this.#blend);
@@ -59,25 +72,30 @@ export class FighterView {
   }
 
   #play(name) {
-    const clip = this.clips.get(name);
-    if (!clip) throw new Error(`모델에 없는 동작입니다 (fighters.json 확인): ${name}`);
-    this.#previous?.action.stop();
-    this.#previous = this.#current;
-    this.#current = { name, action: this.mixer.clipAction(clip).reset().play() };
+    const variants = this.clips.get(name);
+    if (!variants) throw new Error(`모델에 없는 동작입니다 (fighters.json 확인): ${name}`);
+    const last = this.#current;
+    const variant = last?.name === name ? 1 - last.variant : 0;
+    const action = this.mixer.clipAction(variants[variant]);
+    if (this.#previous && this.#previous.action !== action) this.#previous.action.stop();
+    this.#previous = last;
+    this.#current = { name, variant, action: action.reset().play() };
     this.#blend = this.#previous ? 0 : 1;
     this.#loopTime = 0;
   }
 
   // 재생 위치는 로직 프레임에서 계산한다. 그래서 판정과 동작이 어긋나지 않는다.
+  // fighter가 null이면 기술이 아니라 spec의 구간만 재생한다.
   #clipTime(fighter, spec, frame, dt) {
-    const { duration } = this.clips.get(spec.name);
+    const [{ duration }] = this.clips.get(spec.name);
 
-    if (fighter.move) {
-      const { startup, clipHitTime } = fighter.move;
+    if (fighter?.move) {
+      const { startup, clipHitTime, clipSpeed = 1, clipLoop } = fighter.move;
+      if (clipLoop) return (frame * STEP) % duration;
       const time =
         frame < startup
           ? (frame / startup) * clipHitTime
-          : clipHitTime + (frame - startup) * STEP;
+          : clipHitTime + (frame - startup) * STEP * clipSpeed;
       return Math.min(time, duration);
     }
 
@@ -90,9 +108,26 @@ export class FighterView {
 
     // from에서 to까지 재생하고 멈춘다. from > to면 거꾸로 재생한다.
     const { from, to } = spec;
-    const progress = Math.min(frame * STEP * speed, Math.abs(to - from));
+    const progress = Math.min(Math.max(0, frame) * STEP * speed, Math.abs(to - from));
     return from + Math.sign(to - from) * progress;
   }
+}
+
+// 공중 시전처럼 떠 있는 연출. 발동 중에 떠오르고 경직의 앞 절반 동안 내려온다. 판정 위치는 그대로다.
+function liftHeight(move, frame) {
+  if (!move?.lift) return 0;
+  const { startup, active, recovery, lift } = move;
+  const rise = THREE.MathUtils.smoothstep(frame, 0, startup);
+  const fall = THREE.MathUtils.smoothstep(frame, startup + active, startup + active + recovery / 2);
+  return lift * (rise - fall);
+}
+
+function usedClips({ moves, clips }) {
+  const names = [
+    ...Object.values(moves).flatMap(({ clip, landClip }) => (landClip ? [clip, landClip.name] : [clip])),
+    ...Object.values(clips).map((clip) => clip.name),
+  ];
+  return [...new Set(names)];
 }
 
 // 수평 루트 이동을 없앤다. 위치는 로직이 정하고, 앉거나 쓰러지는 높이 변화만 남긴다.
