@@ -28,6 +28,7 @@ const choose = (situation) =>
 const isFar = ({ personality: { farDistance }, distance }) =>
   Boolean(farDistance) && distance >= farDistance[0] && distance <= farDistance[1];
 const isNewThreat = condition((c) => c.threat !== null && c.threat !== c.memory.threat);
+const isLongShot = condition((c) => c.longShot && Boolean(c.personality.shot));
 const isNewCounter = condition((c) => c.counter !== null && c.counter !== c.memory.counter);
 const rememberCounter = action((c) => (c.memory.counter = c.counter));
 const rememberThreat = action((c) => (c.memory.threat = c.threat));
@@ -44,6 +45,8 @@ export const tree = selector(
   ),
 
   // 2. 위협 대응: 같은 공격에는 한 번만 판단한다.
+  // 멀리서 쏜 투사체에는 뛰어넘어 파고들 수 있어 비율(shot)이 따로 있다.
+  sequence(isNewThreat, isLongShot, rememberThreat, choose('shot')),
   sequence(isNewThreat, rememberThreat, choose('threat')),
 
   // 이미 정한 행동이 있으면 끝날 때까지 이어 간다.

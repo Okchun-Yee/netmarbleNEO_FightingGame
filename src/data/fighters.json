@@ -185,32 +185,31 @@
     ],
     "moves": {
       "light": {
-        "clip": "witch_staff_thrust",
-        "clipHitTime": 0.167,
-        "startup": 10, "active": 4, "recovery": 16,
-        "damage": 35, "gauge": 5,
-        "hitbox": { "x": 0.95, "y": 1.35, "w": 1.2, "h": 0.5 },
-        "hitstun": 32, "blockstun": 12,
-        "knockback": 3, "chainLunge": 5
+        "clip": "witch_cast_a",
+        "clipHitTime": 0.375,
+        "startup": 12, "active": 2, "recovery": 16,
+        "spawns": [{ "frame": 12, "id": "bolt", "at": [0.7, 1.1] }],
+        "fx": [{ "frame": 4, "sheet": "witch_cast_glow", "at": [0.6, 1.15], "size": 0.8, "frames": 8 }]
       },
       "heavy": {
         "clip": "witch_cast_b",
         "clipHitTime": 0.667,
         "startup": 28, "active": 2, "recovery": 32,
-        "chainStartup": 20,
+        "chainStartup": 14,
         "spawns": [{ "frame": 28, "id": "fire_ball", "at": [0.7, 1.05] }],
         "fx": [{ "frame": 2, "sheet": "witch_magic_circle", "at": [0, 0], "size": 2.4, "flat": true, "frames": 38 }]
       },
       "jump_light": {
-        "clip": "witch_jump_cast",
-        "clipHitTime": 0.17,
+        "clip": "witch_jump_thrust",
+        "clipHitTime": 0.1,
         "landClip": { "name": "jump_land", "from": 0.2, "to": 0.3 },
         "air": true,
-        "hover": true,
-        "startup": 10, "active": 60, "recovery": 12,
-        "fallSpeed": 0,
-        "spawns": [{ "frame": 10, "id": "bolt_air", "at": [0.8, 0.4] }],
-        "fx": [{ "frame": 2, "sheet": "witch_cast_glow", "at": [0.55, 0.65], "size": 0.8, "frames": 8 }]
+        "startup": 6, "active": 60, "recovery": 8,
+        "fallSpeed": 5,
+        "damage": 43, "gauge": 5,
+        "hitbox": { "x": 0.65, "y": 0.35, "w": 0.9, "h": 0.9 },
+        "hitstun": 22, "blockstun": 12,
+        "knockback": 4
       },
       "jump_heavy": {
         "clip": "witch_jump_slam",
@@ -231,11 +230,15 @@
       },
       "witch_lll": {
         "label": "약 약 약",
-        "clip": "witch_cast_a",
-        "clipHitTime": 0.375,
-        "startup": 10, "active": 2, "recovery": 26,
-        "spawns": [{ "frame": 10, "id": "bolt_finish", "at": [0.7, 1.1] }],
-        "fx": [{ "frame": 2, "sheet": "witch_cast_glow", "at": [0.6, 1.15], "size": 0.8, "frames": 8 }]
+        "clip": "witch_salute",
+        "clipHitTime": 0.2,
+        "startup": 8, "active": 14, "recovery": 30,
+        "spawns": [
+          { "frame": 8, "id": "bolt_combo", "at": [0.7, 1.35] },
+          { "frame": 14, "id": "bolt_combo", "at": [0.7, 0.75] },
+          { "frame": 20, "id": "bolt_finish", "at": [0.7, 1.05] }
+        ],
+        "fx": [{ "frame": 6, "sheet": "witch_magic_burst", "at": [0.7, 1.1], "size": 2.0 }]
       },
       "witch_lhh": {
         "label": "약 강 강",
@@ -285,17 +288,20 @@
       }
     },
     "projectiles": {
-      "bolt_air": {
+      "bolt": {
         "sheet": "witch_magic_bolt", "size": 1.2, "endFx": "witch_magic_burst", "endSize": 1.3,
-        "speed": 10, "range": 6, "angle": -45,
-        "box": { "w": 0.4, "h": 0.4 },
-        "damage": 35, "gauge": 5, "hitstun": 28, "blockstun": 12,
-        "knockback": 3
+        "speed": 8, "range": 4.2, "box": { "w": 0.4, "h": 0.4 },
+        "damage": 34, "gauge": 5, "hitstun": 32, "blockstun": 12, "knockback": 3
+      },
+      "bolt_combo": {
+        "sheet": "witch_magic_bolt", "size": 1.2, "endFx": "witch_magic_burst", "endSize": 1.3,
+        "speed": 11, "range": 4.2, "box": { "w": 0.4, "h": 0.4 },
+        "damage": 32, "gauge": 3, "hitstun": 28, "blockstun": 14, "knockback": 2
       },
       "bolt_finish": {
         "sheet": "witch_magic_bolt", "size": 1.5, "endFx": "witch_magic_burst", "endSize": 2.0,
         "speed": 11, "range": 4.15, "box": { "w": 0.5, "h": 0.5 },
-        "damage": 80, "gauge": 10, "hitstun": 30, "blockstun": 14, "knockback": 9, "knockdown": true
+        "damage": 60, "gauge": 4, "hitstun": 30, "blockstun": 14, "knockback": 9, "knockdown": true
       },
       "bolt_charged": {
         "sheet": "witch_magic_bolt", "size": 2.4, "endFx": "witch_magic_burst", "endSize": 2.6,

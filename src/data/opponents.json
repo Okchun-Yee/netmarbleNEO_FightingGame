@@ -18,6 +18,7 @@
       "triple": [{ "hold": "toward", "press": "heavy" }]
     },
     "threat": { "guard": 50, "retreat": 15, "jump": 5, "ignore": 30 },
+    "shot": { "guard": 50, "jump": 25, "ignore": 25 },
     "counter": { "light": 60, "ignore": 40 },
     "punish": { "light": 40, "heavy": 30, "triple": 25, "wait": 5 },
     "neutral": { "light": 25, "heavy": 35, "triple": 25, "guard": 5, "wait": 10 },
@@ -35,6 +36,7 @@
       "backDash": [{ "hold": "away", "frames": 30 }, { "hold": "toward", "press": "heavy" }]
     },
     "threat": { "guard": 50, "retreat": 15, "jump": 10, "ignore": 25 },
+    "shot": { "guard": 50, "retreat": 5, "jump": 30, "ignore": 15 },
     "counter": { "light": 70, "ignore": 30 },
     "punish": { "light": 45, "heavy": 50, "wait": 5 },
     "neutral": { "light": 45, "heavy": 20, "backDash": 25, "wait": 10 },
@@ -52,6 +54,7 @@
       "backDash": [{ "hold": "away", "frames": 26 }, { "hold": "toward", "press": "heavy" }]
     },
     "threat": { "guard": 50, "retreat": 15, "jump": 10, "ignore": 25 },
+    "shot": { "guard": 50, "retreat": 5, "jump": 30, "ignore": 15 },
     "counter": { "light": 80, "ignore": 20 },
     "punish": { "light": 40, "heavy": 60 },
     "neutral": { "light": 45, "heavy": 30, "backDash": 15, "wait": 10 },

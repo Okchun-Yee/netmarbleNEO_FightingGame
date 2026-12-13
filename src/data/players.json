@@ -21,7 +21,7 @@
   },
   "witch": {
     "role": "원거리",
-    "summary": "강공격과 차징 마법으로 멀리서 견제합니다. 붙으면 지팡이로 찌릅니다.",
+    "summary": "마법으로 거리를 벌리고 견제합니다. 처음이라면 추천합니다.",
     "traits": [["공격 거리", "긺"], ["데미지", "보통"], ["난이도", "쉬움"]],
     "ending": "위치는 숲의 빛을 모자에 담아 길을 나섭니다.",
     "portraits": {
@@ -31,7 +31,7 @@
       "awe": "Icons/Thumbnail_character/위치_감탄.webp"
     },
     "moves": {
-      "witch_lll": "지팡이로 두 번 찌르고 마법탄으로 넘어뜨리기",
+      "witch_lll": "마법탄 세 발. 마지막 탄이 넘어뜨림",
       "witch_lhh": "상대 위로 작은 메테오",
       "witch_charge_light": "모아서 큰 마법탄",
       "witch_charge_heavy": "모아서 앞쪽 멀리까지 얼음 솟아오르기",

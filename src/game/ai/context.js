@@ -5,8 +5,8 @@ const FREE = new Set(['idle', 'walk', 'block']);
 const HELPLESS = new Set(['hitstun', 'parried']);
 const CORNER_MARGIN = 0.3; // 벽에서 이 거리(m) 안이면 더 물러날 수 없다고 본다.
 const THREAT_MARGIN = 0.4; // 이 거리(m)만큼 더 멀어도 맞을 수 있다고 본다.
+const SHOT_DISTANCE = 3; // 투사체가 이 거리(m)보다 멀리서 오면 뛰어넘어 파고들 수 있다고 본다.
 const JUMP_IN_DISTANCE = 1; // 점프한 상대가 공격하기 전까지 더 다가올 수 있는 거리(m)
-const JUMP_SHOT_DISTANCE = 2.5; // 공중에서 대각선 아래로 쏘는 공격이 닿는 거리(m)
 // 본 공격을 기억하는 프레임. 맞아서 굳어 있는 동안 본 공격에도 풀린 뒤에 대응하게 한다.
 const THREAT_MEMORY = 40;
 
@@ -43,6 +43,7 @@ export class ContextBuilder {
       foeDown: seen.down,
       foeOpen: seen.open,
       threat: this.#remember(findThreat(self, seen, distance)),
+      longShot: distance >= SHOT_DISTANCE && (seen.projectiles.length > 0 || Boolean(seen.attack?.shot)),
       counter: this.#findCounter(self, foe),
       inRange: (button) =>
         distance <= moveReach(self.data.moves[button]) + foe.data.hurtbox.w / 2,
@@ -81,12 +82,13 @@ function observe(foe, projectiles) {
 function observeAttack(foe) {
   const { actionId: id, move, movePhase, state, data } = foe;
   if (movePhase === 'startup' || movePhase === 'active') {
-    return { id, reach: move.spawns ? Infinity : moveReach(move) };
+    const shot = Boolean(move.spawns);
+    return { id, shot, reach: shot ? Infinity : moveReach(move) };
   }
   // 점프 공격은 보고 나서 막기에는 빠르므로, 뛰어드는 것부터 위협으로 본다.
   const { jump_light: airMove } = data.moves;
   if (state === 'jump' && airMove) {
-    return { id, reach: airMove.spawns ? JUMP_SHOT_DISTANCE : moveReach(airMove) + JUMP_IN_DISTANCE };
+    return { id, reach: moveReach(airMove) + JUMP_IN_DISTANCE };
   }
   return null;
 }
