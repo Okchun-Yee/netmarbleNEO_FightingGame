@@ -260,6 +260,101 @@
       }
     ]
   },
+  "witch_staff_thrust": {
+    "base": "witch_idle_stand",
+    "duration": 0.833,
+    "keys": [
+      {
+        "time": 0.08,
+        "height": -0.03,
+        "bones": {
+          "Hips": [4, -42, 0],
+          "Head": [0, 34, 0],
+          "RightArm": [38, 2, 65],
+          "RightForeArm": [-38, 122, -3],
+          "RightHand": [30, -8, -9],
+          "LeftArm": [-70, 0, -90],
+          "LeftForeArm": [0, -35, 0],
+          "LeftUpLeg": [-14, 0, 0],
+          "LeftLeg": [16, 0, 0],
+          "RightUpLeg": [2, 0, 0],
+          "RightLeg": [18, 0, 0]
+        }
+      },
+      {
+        "time": 0.125,
+        "height": -0.05,
+        "bones": {
+          "Hips": [8, -8, 0],
+          "Head": [-4, 6, 0],
+          "RightArm": [26, 15, 77],
+          "RightForeArm": [-25, 120, 20],
+          "RightHand": [15, -61, -12],
+          "LeftArm": [-30, 0, -90],
+          "LeftForeArm": [0, -20, 0],
+          "LeftUpLeg": [-24, 0, 0],
+          "LeftLeg": [18, 0, 0],
+          "RightUpLeg": [6, 0, 0],
+          "RightLeg": [6, 0, 0],
+          "RightFoot": [-6, 0, 0]
+        }
+      },
+      {
+        "time": 0.167,
+        "height": -0.07,
+        "bones": {
+          "Hips": [14, 26, 0],
+          "Head": [-12, -22, 0],
+          "RightArm": [-64, 0, 115],
+          "RightForeArm": [-39, 39, 23],
+          "RightHand": [11, -64, 0],
+          "LeftArm": [20, 0, -90],
+          "LeftForeArm": [0, -50, 0],
+          "LeftUpLeg": [-50, 0, 0],
+          "LeftLeg": [36, 0, 0],
+          "RightUpLeg": [18, 0, 0],
+          "RightLeg": [6, 0, 0],
+          "RightFoot": [-18, 0, 0]
+        }
+      },
+      {
+        "time": 0.26,
+        "height": -0.08,
+        "bones": {
+          "Hips": [14, 26, 0],
+          "Head": [-12, -22, 0],
+          "RightArm": [-64, 0, 115],
+          "RightForeArm": [-39, 39, 23],
+          "RightHand": [11, -64, 0],
+          "LeftArm": [20, 0, -90],
+          "LeftForeArm": [0, -50, 0],
+          "LeftUpLeg": [-50, 0, 0],
+          "LeftLeg": [36, 0, 0],
+          "RightUpLeg": [18, 0, 0],
+          "RightLeg": [6, 0, 0],
+          "RightFoot": [-18, 0, 0]
+        }
+      },
+      {
+        "time": 0.48,
+        "height": -0.03,
+        "bones": {
+          "Hips": [8, -8, 0],
+          "Head": [-4, 6, 0],
+          "RightArm": [26, 15, 77],
+          "RightForeArm": [-25, 120, 20],
+          "RightHand": [15, -61, -12],
+          "LeftArm": [-30, 0, -90],
+          "LeftForeArm": [0, -20, 0],
+          "LeftUpLeg": [-24, 0, 0],
+          "LeftLeg": [18, 0, 0],
+          "RightUpLeg": [6, 0, 0],
+          "RightLeg": [6, 0, 0],
+          "RightFoot": [-6, 0, 0]
+        }
+      }
+    ]
+  },
   "witch_jump_cast": {
     "base": "jump_air",
     "duration": 1.6,
