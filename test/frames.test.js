@@ -79,7 +79,7 @@ test('코나는 막은 강공격의 빈틈에 반격하고, 약공격에는 반�
         battle.step([i === 0 ? press(button) : NONE, beforeHit ? makeCommand({ held: ['block'] }) : command]);
         if (battle.events.some((e) => e.type === 'hit' && e.defender === a)) count++;
       }
-      assert.ok(b.health < balance.health);
+      assert.ok(b.health < b.maxHealth);
     }
     return count;
   };
@@ -124,7 +124,7 @@ test('소드맨 점프 약공격: 떨어지면서 한 번 맞고 착지 후 바�
   const jumpLight = swordsman.moves.jump_light;
   const { events, b, landed, free } = jumpAttack(swordsman, 'light');
   assert.deepEqual(events.map((e) => e.type), ['hit']);
-  assert.equal(b.health, balance.health - jumpLight.damage);
+  assert.equal(b.health, b.maxHealth - jumpLight.damage);
   assert.equal(free - landed, jumpLight.recovery);
 });
 
@@ -134,7 +134,7 @@ for (const player of [swordsman, witch]) {
   test(`${player.name} 점프 강공격: 공중에 잠깐 머문 뒤 빠르게 떨어져 쓰러뜨리고, 착지 후 크게 굳는다`, () => {
     const heavy = jumpAttack(player, 'heavy');
     assert.deepEqual(heavy.events.map((e) => e.type), ['hit']);
-    assert.equal(heavy.b.health, balance.health - jumpHeavy.damage);
+    assert.equal(heavy.b.health, heavy.b.maxHealth - jumpHeavy.damage);
     assert.ok(heavy.events[0].hit.knockdown);
     assert.ok(heavy.minVy <= -jumpHeavy.fallSpeed);
     assert.equal(heavy.free - heavy.landed, jumpHeavy.recovery);
@@ -160,7 +160,7 @@ test('위치 점프 약공격: 공중에서 대각선 아래로 쏜 마법탄이
   assert.deepEqual(types, ['spawn', 'hit', 'vanish']);
   const { projectile } = events[0];
   assert.ok(projectile.vx > 0 && projectile.vy < 0);
-  assert.equal(b.health, balance.health - witch.projectiles.bolt_air.damage);
+  assert.equal(b.health, b.maxHealth - witch.projectiles.bolt_air.damage);
   assert.equal(free - landed, witch.moves.jump_light.recovery);
 });
 
@@ -222,7 +222,7 @@ for (const player of [swordsman, witch]) {
             jumps++;
             jumpFrame = i;
           } else if (i - jumpFrame === (jumps % 2 ? wait : second)) command = press('light');
-          const guard = b.health < balance.health ? makeCommand({ held: ['block'] }) : NONE;
+          const guard = b.health < b.maxHealth ? makeCommand({ held: ['block'] }) : NONE;
           battle.step([command, guard]);
           for (const e of battle.events) {
             combo = e.type === 'hit' && e.defender === b ? combo + 1 : 0;

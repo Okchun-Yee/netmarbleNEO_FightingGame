@@ -79,13 +79,13 @@ for (const [id, move] of Object.entries({ light, heavy })) {
     assert.equal(run(battle, move.startup - 1).length, 0);
     const [hit] = run(battle, 1);
     assert.equal(hit.type, 'hit');
-    assert.equal(b.health, balance.health - move.damage);
+    assert.equal(b.health, b.maxHealth - move.damage);
     assert.equal(b.state, 'hitstun');
 
     const total = moveLength(move);
     const attackerFree = framesUntil(battle, () => a.state !== 'attack');
     assert.equal(attackerFree, total - move.startup);
-    assert.equal(b.health, balance.health - move.damage);
+    assert.equal(b.health, b.maxHealth - move.damage);
   });
 
   test(`${id}: 경직 프레임이 끝나면 움직일 수 있다`, () => {
@@ -100,7 +100,7 @@ for (const [id, move] of Object.entries({ light, heavy })) {
     battle.step([press(id), hold('block')]);
     const [event] = run(battle, move.startup, NONE, hold('block'));
     assert.equal(event.type, 'block');
-    assert.equal(b.health, balance.health - move.damage * balance.blockDamageRate);
+    assert.equal(b.health, b.maxHealth - Math.round(move.damage * balance.blockDamageRate));
     assert.equal(b.state, 'blockstun');
     framesUntil(battle, () => b.state !== 'blockstun', NONE, hold('block'));
     assert.equal(b.state, 'block');
@@ -111,7 +111,7 @@ for (const [id, move] of Object.entries({ light, heavy })) {
     const { battle, b } = setup(2.5);
     run(battle, 1, press(id));
     assert.equal(run(battle, moveLength(move)).length, 0);
-    assert.equal(b.health, balance.health);
+    assert.equal(b.health, b.maxHealth);
   });
 }
 
@@ -201,5 +201,5 @@ test('좌우가 바뀌어도 결과가 같다', () => {
   const left = play(false);
   const right = play(true);
   left.forEach((value, i) => assert.ok(Math.abs(value - right[i]) < 1e-9));
-  assert.ok(left[1] < balance.health);
+  assert.ok(left[1] < swordsman.health);
 });

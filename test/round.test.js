@@ -84,17 +84,17 @@ test('라운드: 시간이 끝나면 체력이 많은 쪽이 이기고, 같으�
   fight(round);
   until(round, () => round.phase === 'outro');
   assert.equal(round.result.winner, null);
-  assert.equal(b.health, a.health);
+  assert.deepEqual([a.health, b.health], [a.maxHealth, b.maxHealth]);
   until(round, () => round.game === 3);
   assert.deepEqual(round.wins, [0, 1]);
 });
 
 test('라운드: 최대 체력이 다르면 시간이 끝났을 때 남은 비율로 비교한다', () => {
-  const { round, a, b } = setup(idle(), idle(), { ...kona, health: balance.health * 2 });
+  const { round, a, b } = setup(idle(), idle(), { ...kona, health: 9000 });
   fight(round);
-  assert.equal(b.health, balance.health * 2);
-  a.health = balance.health * 0.6;
-  b.health = balance.health; // 남은 양은 많지만 비율은 50%
+  a.health = a.maxHealth * 0.6;
+  b.health = b.maxHealth * 0.5; // 남은 양은 더 많지만 비율은 낮다
+  assert.ok(b.health > a.health);
   round.timeLeft = 1;
   round.step();
   assert.deepEqual(round.result, { winner: 0, reason: 'time' });
@@ -114,7 +114,7 @@ test('라운드: 컷인으로 멈춘 동안에는 시간이 흐르지 않고, �
   round.step();
   assert.equal(round.phase, 'outro');
   for (let i = 0; i < 100; i++) round.step();
-  assert.equal(b.health, balance.health);
+  assert.equal(b.health, b.maxHealth);
 });
 
 test('라운드: 둘이 동시에 쓰러지면 무승부다', () => {
@@ -166,7 +166,7 @@ test('보스: 체력이 절반 이하가 되면 격노해 게이지가 차고 �
   };
   for (let i = 0; i < 60; i++) step();
   assert.ok(!events.includes('rage') && !events.includes('special'));
-  round.battle.fighters[0].health = balance.health;
+  round.battle.fighters[0].health = round.battle.fighters[0].maxHealth;
   b.health = b.maxHealth * reindeer.rage.healthRate;
   for (let i = 0; i < 200 && !events.includes('special'); i++) step();
   assert.equal(events.filter((type) => type === 'rage').length, 1);

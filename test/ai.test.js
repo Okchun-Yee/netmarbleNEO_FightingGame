@@ -93,7 +93,7 @@ test('코나의 모든 공격 동작은 발동되고 맞는다', () => {
     if (button === 'special') a.addGauge(100);
     battle.step([makeCommand({ pressed: [button] }), NONE]);
     for (let i = 0; i < 60; i++) battle.step([NONE, NONE]);
-    assert.equal(b.health, balance.health - kona.moves[button].damage);
+    assert.equal(b.health, b.maxHealth - kona.moves[button].damage);
   }
 });
 

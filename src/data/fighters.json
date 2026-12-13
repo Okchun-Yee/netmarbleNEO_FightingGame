@@ -1,6 +1,7 @@
 {
   "swordsman": {
     "name": "소드맨",
+    "health": 2400,
     "playable": true,
     "model": "Characters/nino_swordsman/nino_swordsman.glb",
     "weapons": ["weapon_sword", "weapon_shield"],
@@ -21,7 +22,7 @@
         "clip": "sword_thrust",
         "clipHitTime": 0.1,
         "startup": 6, "active": 4, "recovery": 12,
-        "damage": 40, "gauge": 5,
+        "damage": 36, "gauge": 5,
         "hitbox": { "x": 0.75, "y": 0.8, "w": 1.0, "h": 0.5 },
         "hitstun": 24, "blockstun": 10,
         "knockback": 4,
@@ -32,7 +33,7 @@
         "clipHitTime": 0.267,
         "startup": 24, "active": 5, "recovery": 28,
         "chainStartup": 16,
-        "damage": 90, "gauge": 15,
+        "damage": 76, "gauge": 15,
         "hitbox": { "x": 0.8, "y": 0.9, "w": 1.1, "h": 1.1 },
         "hitstun": 30, "blockstun": 14,
         "knockback": 7,
@@ -45,7 +46,7 @@
         "air": true,
         "startup": 6, "active": 60, "recovery": 8,
         "fallSpeed": 5,
-        "damage": 50, "gauge": 5,
+        "damage": 43, "gauge": 5,
         "hitbox": { "x": 0.65, "y": 0.35, "w": 0.9, "h": 0.9 },
         "hitstun": 22, "blockstun": 12,
         "knockback": 4
@@ -58,7 +59,7 @@
         "hover": true,
         "startup": 14, "active": 60, "recovery": 30,
         "fallSpeed": 20,
-        "damage": 120, "gauge": 15,
+        "damage": 102, "gauge": 15,
         "hitbox": { "x": 0.7, "y": 0.6, "w": 1.1, "h": 1.5 },
         "hitstun": 34, "blockstun": 14,
         "knockback": 8, "knockdown": true,
@@ -69,7 +70,7 @@
         "clip": "sword_b",
         "clipHitTime": 0.3,
         "startup": 12, "active": 5, "recovery": 28,
-        "damage": 100, "gauge": 10,
+        "damage": 85, "gauge": 10,
         "hitbox": { "x": 1.0, "y": 0.95, "w": 1.6, "h": 1.3 },
         "hitstun": 30, "blockstun": 16,
         "knockback": 9, "knockdown": true,
@@ -81,7 +82,7 @@
         "clip": "sword_a",
         "clipHitTime": 0.267,
         "startup": 14, "active": 5, "recovery": 30,
-        "damage": 140, "gauge": 15,
+        "damage": 120, "gauge": 15,
         "hitbox": { "x": 1.0, "y": 0.95, "w": 1.7, "h": 1.4 },
         "hitstun": 30, "blockstun": 18,
         "knockback": 11, "knockdown": true,
@@ -94,7 +95,7 @@
         "clipHitTime": 0.3,
         "clipSpeed": 1.5,
         "startup": 14, "active": 40, "recovery": 32,
-        "damage": 40, "gauge": 5,
+        "damage": 34, "gauge": 5,
         "hitbox": { "x": 1.0, "y": 0.95, "w": 1.7, "h": 1.3 },
         "hitstun": 26, "blockstun": 20,
         "knockback": 2,
@@ -102,7 +103,7 @@
         "hits": [
           { "frame": 14, "active": 4 },
           { "frame": 32, "active": 4 },
-          { "frame": 50, "active": 4, "damage": 100, "knockback": 11, "knockdown": true, "hitbox": { "x": 1.2, "y": 0.9, "w": 2.1, "h": 1.2 } }
+          { "frame": 50, "active": 4, "damage": 85, "knockback": 11, "knockdown": true, "hitbox": { "x": 1.2, "y": 0.9, "w": 2.1, "h": 1.2 } }
         ],
         "fx": [
           { "frame": 12, "sheet": "swordsman_slash_wide", "at": [0.9, 1.0], "size": 2.0 },
@@ -115,7 +116,7 @@
         "clip": "sword_c",
         "clipHitTime": 0.633,
         "startup": 14, "active": 5, "recovery": 32,
-        "damage": 150, "gauge": 15,
+        "damage": 128, "gauge": 15,
         "hitbox": { "x": 1.4, "y": 0.9, "w": 2.2, "h": 0.8 },
         "hitstun": 30, "blockstun": 16,
         "knockback": 14, "knockdown": true,
@@ -136,7 +137,7 @@
         "startup": 20, "active": 6, "recovery": 44,
         "invulnerable": 24,
         "cutin": "Icons/Thumbnail_character/소드맨_0.webp",
-        "damage": 280,
+        "damage": 240,
         "hitbox": { "x": 1.4, "y": 1.0, "w": 2.8, "h": 2.0 },
         "hitstun": 40, "blockstun": 24,
         "knockback": 16, "knockdown": true,
@@ -148,7 +149,7 @@
       "sword_wave": {
         "sheet": "swordsman_sword_wave", "size": 1.6, "endFx": "hit_spark", "endSize": 1.6,
         "speed": 10, "range": 6, "box": { "w": 0.7, "h": 1.1 },
-        "damage": 160, "gauge": 15, "hitstun": 36, "blockstun": 18, "knockback": 12, "knockdown": true
+        "damage": 136, "gauge": 15, "hitstun": 36, "blockstun": 18, "knockback": 12, "knockdown": true
       }
     },
     "clips": {
@@ -473,7 +474,7 @@
   },
   "cawcaw": {
     "name": "까마귀 신사",
-    "health": 2000,
+    "health": 1800,
     "model": "Characters/imagen_cawcaw/imagen_cawcaw.glb",
     "weapons": ["weapon_cane"],
     "walkSpeed": 3.2,
