@@ -5,7 +5,7 @@ import fighterData from '../src/data/fighters.json' with { type: 'json' };
 import resourceList from '../src/data/resources.json' with { type: 'json' };
 import { makeCommand } from '../src/core/input.js';
 import { Battle } from '../src/game/battle.js';
-import { moveLength } from '../src/game/moves.js';
+import { moveLength, startMove } from '../src/game/moves.js';
 import { matchCombo } from '../src/game/comboMatcher.js';
 
 const { swordsman, witch } = fighterData;
@@ -64,7 +64,7 @@ const COMBOS = [
   [witch, 'witch_lhh', { 0: 'L', 14: 'H', 36: 'H' }, ['light', 'heavy']],
 ];
 for (const [player, move, script, steps] of COMBOS) {
-  for (const distance of player === witch ? [1, 2.5, 4] : [0.8, 1.2, 1.5]) {
+  for (const distance of player === witch ? [0.8, 1.2, 1.85] : [0.8, 1.2, 1.5]) {
     test(`${player.name} ${move}: ${distance}m에서 전부 이어져 맞고 상대가 쓰러진다`, () => {
       const { battle, b } = setup(player, distance);
       // 상대는 첫 타를 맞은 뒤 움직일 수 있게 되는 즉시 막는다. 끝까지 맞으면 진짜 콤보다.
@@ -119,7 +119,7 @@ for (const [key, button, move] of [['L', 'light', 'witch_charge_light'], ['H', '
   test(`위치 ${button} 유지: 다 모으면 강화 기술, 일찍 떼면 기본 공격`, () => {
     const { charge } = witch.combos.find((combo) => combo.move === move);
     const hold = (frames) => {
-      const { battle, a, b } = setup(witch, 2);
+      const { battle, a, b } = setup(witch, 1.5);
       const states = new Set();
       battle.step([makeCommand({ held: [button], pressed: [button] }), NONE]);
       for (let i = 1; i < 110; i++) {
@@ -136,6 +136,41 @@ for (const [key, button, move] of [['L', 'light', 'witch_charge_light'], ['H', '
     assert.ok(!hold(balance.holdFrames - 2).states.has('charge'));
   });
 }
+
+test('위치 약공격은 지팡이가 닿는 거리에서만 맞고, 세 번째에 마법탄이 나간다', () => {
+  const near = setup(witch, 1.5);
+  const { events } = play(near.battle, { 0: 'L', 14: 'L', 28: 'L' }, 60);
+  assert.deepEqual(events.map((e) => e.type).slice(0, 4), ['hit', 'hit', 'spawn', 'hit']);
+  const far = setup(witch, 2.5);
+  assert.deepEqual(play(far.battle, { 0: 'L' }, 60).events, []);
+});
+
+test('위치 강 유지는 얼음 두 개 길이(약 5m)까지 닿는다', () => {
+  const hold = makeCommand({ held: ['heavy'] });
+  for (const [distance, expected] of [[1, true], [3, true], [5, true], [6, false]]) {
+    const { battle, b } = setup(witch, distance);
+    battle.step([makeCommand({ held: ['heavy'], pressed: ['heavy'] }), NONE]);
+    for (let i = 0; i < 90; i++) battle.step([hold, NONE]);
+    assert.equal(b.health < balance.health, expected, `${distance}m`);
+  }
+});
+
+test('위치의 직선 투사체는 모두 강 유지(얼음 두 개)와 같은 거리까지만 닿는다', () => {
+  const { x, w } = witch.moves.witch_charge_heavy.hitbox;
+  const reach = x + w / 2;
+  const straight = Object.entries(witch.moves).flatMap(([id, { spawns = [] }]) =>
+    spawns.filter((s) => !witch.projectiles[s.id].fall && !witch.projectiles[s.id].angle).map(() => id),
+  );
+  assert.deepEqual(straight.sort(), ['heavy', 'parry_throw', 'witch_charge_light', 'witch_lll']);
+  for (const move of straight) {
+    for (const [gap, expected] of [[-0.1, true], [0.1, false]]) {
+      const { battle, a, b } = setup(witch, reach + swordsman.hurtbox.w / 2 + gap);
+      startMove(a, move);
+      play(battle, {}, 120);
+      assert.equal(b.health < balance.health, expected, `${move} ${gap}`);
+    }
+  }
+});
 
 // b가 공격하고, a는 공격이 닿기 early 프레임 전에 막기를 누른다.
 function parry(early, { player = swordsman, mash = 0, script = {} } = {}) {
@@ -228,15 +263,15 @@ test('특수공격은 이어지는 콤보 중간에 끼워 넣을 수 있다', (
 
 test('투사체: 사거리까지만 날아가고 점프로 피할 수 있으며 초기화하면 사라진다', () => {
   const { battle, b } = setup(witch, 9);
-  const { events } = play(battle, { 0: 'L' }, 80);
+  const { events } = play(battle, { 0: 'H' }, 100);
   assert.deepEqual(events.map((e) => e.type), ['spawn', 'vanish']);
   assert.equal(b.health, balance.health);
 
   const jump = setup(witch, 3);
-  play(jump.battle, { 0: 'L' }, 90, (i) => (i === 14 ? makeCommand({ pressed: ['up'] }) : NONE));
+  play(jump.battle, { 0: 'H' }, 110, (i) => (i === 28 ? makeCommand({ pressed: ['up'] }) : NONE));
   assert.equal(jump.b.health, balance.health);
 
-  play(battle, { 0: 'L' }, 16);
+  play(battle, { 0: 'H' }, 32);
   assert.equal(battle.projectiles.length, 1);
   battle.reset();
   assert.equal(battle.projectiles.length, 0);
