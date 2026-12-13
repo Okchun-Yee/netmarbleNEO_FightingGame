@@ -82,15 +82,16 @@ function start({ models, images, sheets }) {
     },
     new Keyboard(),
   );
-  const debugView = new DebugView(scene.scene);
+  // 디버그 표시와 치트 키는 개발 서버에만 있다. __DEV__는 tools/build.mjs가 정한다.
+  const debugView = __DEV__ ? new DebugView(scene.scene) : null;
   const loop = new Loop(
     () => flow.step(),
     (alpha, dt) => {
-      debugView.update(flow.round, loop.paused);
+      debugView?.update(flow.round, loop.paused);
       flow.render(alpha, dt);
     },
   );
-  setupDebugKeys(flow, loop, debugView);
+  if (__DEV__) setupDebugKeys(flow, loop, debugView);
 
   flow.showTitle();
   loop.start();
