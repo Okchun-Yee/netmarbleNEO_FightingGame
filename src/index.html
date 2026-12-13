@@ -72,6 +72,22 @@
     @keyframes cutin-band { from { height: 0; } }
     @keyframes cutin-slide { from { translate: var(--from) 0; } }
 
+    /* 판 사이 대사: 진 쪽 진영에서 초상과 말풍선이 나온다 */
+    #speech { position: fixed; inset: auto 0 0; height: 62vh; display: flex; align-items: flex-end; padding: 0 3%; pointer-events: none; background: linear-gradient(#0b102000, #0b1020c0); }
+    #speech.right { flex-direction: row-reverse; }
+    #speech.left { --from: -45vw; }
+    #speech.right { --from: 45vw; }
+    #speech img { width: 24rem; height: 27rem; object-fit: contain; object-position: bottom; filter: drop-shadow(0 0.4rem 0.8rem #000a); animation: speech-in 0.35s cubic-bezier(0.1, 0.9, 0.3, 1); }
+    #speech .bubble { position: relative; max-width: 34rem; margin: 0 1.6rem 9rem; padding: 1.1rem 1.6rem; border: 3px solid var(--ink); background: var(--paper); color: var(--ink); animation: speech-pop 0.2s 0.2s backwards; }
+    #speech .bubble::before { content: ""; position: absolute; bottom: 2rem; left: -0.95rem; width: 1.4rem; height: 1.4rem; box-sizing: border-box; border: solid var(--ink); border-width: 0 0 3px 3px; background: var(--paper); transform: rotate(45deg); }
+    #speech.right .bubble::before { left: auto; right: -0.95rem; transform: rotate(-135deg); }
+    #speech .bubble b { font-size: 1.1rem; color: #8a5a00; }
+    #speech .bubble p { margin: 0.2rem 0 0.4rem; font-size: 1.55rem; font-weight: bold; line-height: 1.45; }
+    #speech .bubble small { font-size: 0.9rem; color: #5a6480; }
+    #speech .bubble kbd { margin-right: 0.4rem; color: var(--paper); }
+    @keyframes speech-in { from { translate: var(--from) 0; } }
+    @keyframes speech-pop { from { opacity: 0; scale: 0.9; } }
+
     /* 대전 밖의 화면 */
     #screen { position: fixed; inset: 0; box-sizing: border-box; padding: 2.5rem 4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6rem; background: #0b1020d9; animation: fade 0.2s; }
     @keyframes fade { from { opacity: 0; } }

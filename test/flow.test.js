@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fighters from '../src/data/fighters.json' with { type: 'json' };
+import lines from '../src/data/lines.json' with { type: 'json' };
 import opponents from '../src/data/opponents.json' with { type: 'json' };
 import players from '../src/data/players.json' with { type: 'json' };
 import resourceList from '../src/data/resources.json' with { type: 'json' };
@@ -23,11 +24,12 @@ function setup({ firstRun = false } = {}) {
   const pauseScreen = { open: (_, choices) => Object.assign(shown, { name: 'pause', choices }) };
   const menu = { isOpen: false, close() {} };
   const tutorialPanel = { hide() {}, update() {} };
+  const speech = { update() {} };
   const matchView = { start() {}, observe() {}, render() {} };
   const keyboard = { command: () => makeCommand(), reset() {} };
   const flow = new Flow(
     { fighters, opponents, players, rounds, stages, tutorial },
-    { matchView, hud: {}, menu, screens, pauseScreen, tutorialPanel },
+    { matchView, hud: {}, menu, screens, pauseScreen, tutorialPanel, speech },
     keyboard,
   );
   flow.showTitle();
@@ -196,6 +198,14 @@ test('데이터: 화면에 쓰는 초상과 콤보 설명이 모두 있다', () 
     for (const move of [...fighters[id].combos.map((combo) => combo.move), 'special']) {
       assert.ok(player.moves[move], `${id} ${move}`);
     }
+  }
+});
+
+test('데이터: 싸우는 캐릭터마다 판 사이 대사와 초상이 있다', () => {
+  for (const id of [...Object.keys(players), ...rounds.map(({ opponent }) => opponent)]) {
+    const { portrait, behind, even } = lines[id];
+    assert.ok(resourceList.includes(portrait), portrait);
+    assert.ok(behind.length > 0 && even.length > 0, id);
   }
 });
 

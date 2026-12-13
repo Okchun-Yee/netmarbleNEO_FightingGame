@@ -1,5 +1,6 @@
 import balance from './data/balance.json' with { type: 'json' };
 import fighters from './data/fighters.json' with { type: 'json' };
+import lines from './data/lines.json' with { type: 'json' };
 import opponents from './data/opponents.json' with { type: 'json' };
 import players from './data/players.json' with { type: 'json' };
 import resourceList from './data/resources.json' with { type: 'json' };
@@ -23,6 +24,7 @@ import { Hud } from './ui/hud.js';
 import { Menu } from './ui/menu.js';
 import { PauseScreen } from './ui/pause.js';
 import { Screens } from './ui/screens.js';
+import { Speech } from './ui/speech.js';
 import { TutorialPanel } from './ui/tutorialPanel.js';
 
 const loading = document.querySelector('#loading');
@@ -69,6 +71,7 @@ function start({ models, images, sheets }) {
     },
     models,
   );
+  const speech = new Speech(lines, images, fighters);
   const menu = new Menu();
   const flow = new Flow(
     { fighters, opponents, players, rounds, stages, tutorial },
@@ -79,6 +82,7 @@ function start({ models, images, sheets }) {
       screens: new Screens(menu, images, fighters, players),
       pauseScreen: new PauseScreen(menu, fighters, players),
       tutorialPanel: new TutorialPanel(),
+      speech,
     },
     new Keyboard(),
   );
@@ -99,6 +103,7 @@ function start({ models, images, sheets }) {
 
 // F2로 디버그 표시를 켠 동안에만 동작하는 키. T로 상대와 허수아비를 돌려 가며 고른다.
 function setupDebugKeys(flow, loop, debugView) {
+  window.debug = { flow, loop }; // 브라우저 콘솔에서 상태를 보고 바꿀 때 쓴다.
   const matchups = [
     ...rounds.map(({ opponent, stage }) => ({
       opponent: fighters[opponent],

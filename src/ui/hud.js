@@ -82,6 +82,7 @@ function messageOf({ phase, phaseFrame, game, result, message }) {
   if (phase === 'drill') return message;
   if (phase === 'intro') return phaseFrame < balance.introFrames * 0.7 ? `${game}판` : '준비';
   if (phase === 'fight') return phaseFrame < START_FRAMES ? '시작!' : '';
+  if (phase === 'talk') return '';
   if (phaseFrame < balance.poseFrame) return result.reason === 'ko' ? 'K.O.' : '시간 종료';
   return { 0: '승리', 1: '패배' }[result.winner] ?? '무승부';
 }

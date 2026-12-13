@@ -18,6 +18,10 @@ export class Rng {
     return min + Math.floor(this.next() * (max - min + 1));
   }
 
+  pick(list) {
+    return list[this.int(0, list.length - 1)];
+  }
+
   // { 이름: 가중치 }에서 하나를 고른다.
   weighted(weights) {
     const entries = Object.entries(weights);

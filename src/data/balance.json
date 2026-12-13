@@ -5,6 +5,8 @@
   "introFrames": 100,
   "outroFrames": 190,
   "poseFrame": 50,
+  "talkFrames": 150,
+  "talkGuardFrames": 15,
   "gravity": 25,
   "stage": { "halfWidth": 6, "startDistance": 3 },
   "pushbox": { "w": 0.6, "h": 1.5, "maxStep": 0.15 },
