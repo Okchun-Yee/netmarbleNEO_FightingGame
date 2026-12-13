@@ -11,8 +11,8 @@
       "notes": { "f#": "f", "d#": "c" }, "chords": { "B": "F", "D": "Dm" }
     },
     "witch": { "song": "battle", "bpm": 132, "transpose": -4, "duty": 0.5 },
-    "witch_boss": { "song": "boss", "bpm": 160 },
-    "evermore_sky": { "song": "boss", "bpm": 174, "transpose": 2, "duty": 0.125 }
+    "witch_boss": { "song": "boss", "bpm": 128 },
+    "evermore_sky": { "song": "boss", "bpm": 140, "transpose": 2, "duty": 0.125 }
   },
   "songs": {
     "title": {
