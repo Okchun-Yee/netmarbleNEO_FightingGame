@@ -16,12 +16,13 @@ export function resolveHits(fighters, projectiles, frame) {
   for (const attacker of fighters) {
     const current = currentHit(attacker);
     if (!current || current.connected) continue;
-    strikes.push({ ...current, attacker, defender: opponentOf(attacker), facing: attacker.facing });
+    const { facing, moveId } = attacker; // 서로 때리면 적용하는 도중에 기술이 끊기므로 지금 적어 둔다.
+    strikes.push({ ...current, attacker, defender: opponentOf(attacker), facing, moveId });
   }
   for (const projectile of projectiles) {
-    const { box, data, owner, facing } = projectile;
+    const { box, data, owner, facing, moveId } = projectile;
     if (!box) continue;
-    strikes.push({ box, hit: data, attacker: owner, defender: opponentOf(owner), facing, projectile });
+    strikes.push({ box, hit: data, attacker: owner, defender: opponentOf(owner), facing, moveId, projectile });
   }
   return strikes
     .filter(({ box, defender }) => {
@@ -48,7 +49,7 @@ function judge(strike, frame) {
 }
 
 function applyHit(strike, frame) {
-  const { attacker, defender, hit, index, projectile } = strike;
+  const { attacker, defender, hit, index, moveId, projectile } = strike;
   const type = judge(strike, frame);
   const rate = { hit: 1, block: balance.blockDamageRate, break: balance.guardBreakDamageRate, parry: 0 }[type];
   const damage = Math.round(hit.damage * attacker.damageRate * rate);
@@ -65,7 +66,7 @@ function applyHit(strike, frame) {
   if (type === 'hit') attacker.addGauge(hit.gauge);
   else attacker.breakChain(); // 막히거나 패링당하면 콤보가 끊긴다.
 
-  return { type, attacker, defender, damage, hit, projectile, ...contactPoint(strike) };
+  return { type, attacker, defender, damage, hit, moveId, projectile, ...contactPoint(strike) };
 }
 
 // 패링에 성공하면 바로 움직일 수 있고, 근접 공격을 한 상대는 크게 굳는다.

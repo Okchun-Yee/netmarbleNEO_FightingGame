@@ -12,6 +12,7 @@ export class Projectile {
     const data = owner.data.projectiles[spawn.id];
     this.owner = owner;
     this.actionId = owner.actionId; // 이 투사체를 쏜 동작
+    this.moveId = owner.moveId;
     this.data = data;
     this.facing = owner.facing;
     if (data.fall) {

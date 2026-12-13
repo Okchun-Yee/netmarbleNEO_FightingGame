@@ -73,6 +73,13 @@ export function currentHit(fighter) {
   };
 }
 
+// 기술의 세기: light, heavy, special. 콤보는 마지막에 누른 버튼을 따르고, 입력과 다르면 데이터의 kind로 적는다.
+export function moveKind({ moves, combos }, id) {
+  if (id === 'special' || moves[id].kind) return moves[id].kind ?? id;
+  const last = combos.find(({ move }) => move === id)?.input.at(-1) ?? id;
+  return /(L|light)$/.test(last) ? 'light' : 'heavy';
+}
+
 // 판정이 앞으로 닿는 거리 (m)
 export function moveReach(move) {
   return Math.max(0, ...hitsOf(move).map(({ hitbox }) => hitbox.x + hitbox.w / 2));
