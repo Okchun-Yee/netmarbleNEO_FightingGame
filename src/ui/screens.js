@@ -28,9 +28,9 @@ export class Screens {
     return image;
   }
 
-  // 글자 버튼이 세로로 놓인 메뉴
+  // 글자 버튼이 세로로 놓인 메뉴. choices: [[글자, 할 일, 고를 때 소리]]
   #open(name, content, choices, options = {}) {
-    const items = choices.map(([label, run]) => ({ node: h('button', label), run }));
+    const items = choices.map(([label, run, sound]) => ({ node: h('button', label), run, sound }));
     this.menu.open({ name, items, content: [...content, h('nav', items.map(({ node }) => node))], ...options });
   }
 
@@ -47,15 +47,15 @@ export class Screens {
     const label = [challenge ? '도전 모드' : h('span.locked', h('i.lock'), '도전 모드'), note];
     this.#open(
       'title',
-      [h('header', h('h1', 'PROJECT-F'), h('p', '읽고, 막고, 빈틈에 꽂아라'))],
-      [['게임 시작', start], [label, challenge ?? (() => {})], ['튜토리얼', tutorial], ['조작과 콤보', moves]],
+      [h('header', h('h1', 'PROJECT-F'), h('p', '읽고, 막고, 빈틈에 꽂아라')), h('p.sound', h('kbd', 'M'), '소리 켜고 끄기')],
+      [['게임 시작', start], [label, challenge ?? (() => {}), challenge ? undefined : 'menu_denied'], ['튜토리얼', tutorial], ['조작과 콤보', moves]],
       { index },
     );
   }
 
   moves({ back }) {
     const lists = Object.entries(this.players).map(([id, player]) => comboList(this.fighters[id], player));
-    this.#open('moves-screen', [h('div.columns', basicList(), lists)], [['돌아가기', back]], { back });
+    this.#open('moves-screen', [h('div.columns', basicList(), lists)], [['돌아가기', back, 'menu_back']], { back });
   }
 
   tutorialDone({ next, title }) {

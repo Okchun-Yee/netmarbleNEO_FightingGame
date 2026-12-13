@@ -12,7 +12,9 @@ export class Menu {
   #back = null;
   #readyAt = 0;
 
-  constructor() {
+  // sound: { play(이름) }
+  constructor(sound) {
+    this.sound = sound;
     this.root = h('div');
     this.root.id = 'screen';
     this.root.hidden = true;
@@ -23,7 +25,8 @@ export class Menu {
     return !this.root.hidden;
   }
 
-  // items: [{ node, run, focus }]  node를 고르면 run()을 부르고, 커서가 오면 focus()를 부른다.
+  // items: [{ node, run, adjust, sound }]  node를 고르면 run()을, 좌우 키를 누르면 adjust(±1)를 부른다.
+  //   adjust가 없으면 좌우 키로도 항목을 옮긴다. sound는 고를 때 내는 소리다 (기본은 확인음, null이면 없음).
   // back: 뒤로 가기 키를 눌렀을 때 할 일 (없으면 무시)
   open({ name, content, items, back = null, index = 0, guard = false }) {
     this.root.className = name;
@@ -34,8 +37,8 @@ export class Menu {
     this.#readyAt = performance.now() + (guard ? GUARD_MS : 0);
     items.forEach((item, i) => {
       item.node.classList.add('item');
-      item.node.addEventListener('pointermove', () => i !== this.#index && this.#select(i));
-      item.node.addEventListener('click', () => this.#ready && item.run());
+      item.node.addEventListener('pointermove', () => i !== this.#index && this.#move(i));
+      item.node.addEventListener('click', () => this.#ready && this.#run(item));
     });
     this.#select(index);
   }
@@ -53,21 +56,36 @@ export class Menu {
   #select(index) {
     this.#index = (index + this.#items.length) % this.#items.length;
     this.#items.forEach(({ node }, i) => node.classList.toggle('on', i === this.#index));
-    this.#items[this.#index].focus?.();
+  }
+
+  #move(index) {
+    if (this.#items.length > 1) this.sound.play('menu_move');
+    this.#select(index);
+  }
+
+  #run({ run, sound = 'menu_confirm' }) {
+    if (sound) this.sound.play(sound);
+    run();
   }
 
   onKey(event) {
     const { code } = event;
-    if (MOVE[code]) {
+    const item = this.#items[this.#index];
+    if (item.adjust && (code === 'ArrowLeft' || code === 'ArrowRight')) {
       event.preventDefault();
-      this.#select(this.#index + MOVE[code]);
+      item.adjust(MOVE[code]);
+    } else if (MOVE[code]) {
+      event.preventDefault();
+      this.#move(this.#index + MOVE[code]);
     } else if (event.repeat || !this.#ready) {
       return;
     } else if (CONFIRM.has(code)) {
       event.preventDefault();
-      this.#items[this.#index].run();
+      this.#run(item);
     } else if (BACK.has(code)) {
-      this.#back?.();
+      if (!this.#back) return;
+      this.sound.play('menu_back');
+      this.#back();
     }
   }
 }
