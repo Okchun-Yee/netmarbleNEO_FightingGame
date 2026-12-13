@@ -20,7 +20,7 @@ export class Battle {
     this.freeze = 0; // 특수공격 컷인 때문에 멈춰 있을 남은 프레임
     this.finished = false; // 승패가 정해져 더는 맞지 않는지 (Round가 정한다)
     this.projectiles = [];
-    this.events = []; // 이번 프레임에 일어난 일 (hit, block, parry, spawn, vanish, special, rage)
+    this.events = []; // 이번 프레임에 일어난 일 (hit, block, break, parry, spawn, vanish, special, rage)
     this.fighters[0].reset(-stage.startDistance / 2, 1);
     this.fighters[1].reset(stage.startDistance / 2, -1);
   }
@@ -113,7 +113,9 @@ function move(fighter) {
 
 // 두 캐릭터가 겹치면 좌우로 밀어낸다. 한쪽이 벽에 막혀 있으면 다른 쪽이 전부 밀린다.
 function separate(a, b) {
-  if (Math.abs(a.y - b.y) >= pushbox.h) return;
+  // 낮게 미끄러지는 기술(low)은 점프로 넘을 수 있다.
+  const lower = a.y <= b.y ? a : b;
+  if (Math.abs(a.y - b.y) >= (lower.move?.low ?? pushbox.h)) return;
   const gap = b.x - a.x;
   const overlap = Math.min(pushbox.w - Math.abs(gap), pushbox.maxStep);
   if (overlap <= 0) return;

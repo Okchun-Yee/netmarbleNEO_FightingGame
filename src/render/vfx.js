@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { loadJson, loadTexture } from './resources.js';
 
 const FLAT_HEIGHT = 0.03;
-const RAGE_FX = { sheet: 'swordsman_charge_aura', size: 2.8, tint: '#d070ff' };
+const RAGE_FX = { sheet: 'swordsman_charge_aura', size: 2.8 };
 const RAGE_HEIGHT = 1.1;
 // 타격 결과마다 닿은 자리에 띄우는 공용 이펙트
 const CONTACT_FX = {
   hit: { sheet: 'hit_spark', size: 1.3 },
   block: { sheet: 'swordsman_shield_guard', size: 1.5 },
+  break: { sheet: 'swordsman_shield_guard', size: 2.4, tint: '#ff7060' },
   parry: { sheet: 'swordsman_parry', size: 2.2 },
 };
 
@@ -70,23 +71,26 @@ export class VfxView {
       this.#addProjectile(event.projectile);
     } else if (event.type === 'rage') {
       const { fighter } = event;
+      const { tint, fx } = fighter.data.rage;
+      if (fx) this.#add({ ...fx, facing: 1, x: fighter.x, y: fx.size / 2 });
       // 격노한 동안 캐릭터를 따라다닌다.
       const alive = () => fighter.enraged && fighter.state !== 'ko';
-      this.#add({ ...RAGE_FX, facing: 1, follow: fighter, offsetY: RAGE_HEIGHT, alive });
+      this.#add({ ...RAGE_FX, tint, facing: 1, follow: fighter, offsetY: RAGE_HEIGHT, alive });
     } else if (event.type === 'vanish') {
       const { x, y, facing, data } = event.projectile;
-      const lowest = data.endSize * 0.35; // 폭발이 바닥에 묻히지 않게 올린다.
+      const lowest = data.endSize * (data.endRise ?? 0.35); // 폭발이 바닥에 묻히지 않게 올린다.
       this.#add({ sheet: data.endFx, size: data.endSize, x, y: Math.max(y, lowest), facing });
     }
   }
 
   // 반복 이펙트는 그 동작이 끝나거나 정해진 프레임이 지나면 사라진다.
-  #addFighterFx(fighter, { sheet, at, size, flat, frames = Infinity }) {
+  #addFighterFx(fighter, { sheet, at, size, tint, flat, frames = Infinity }) {
     const { actionId, facing } = fighter;
     const startFrame = fighter.stateFrame;
     this.#add({
       sheet,
       size,
+      tint,
       flat,
       facing,
       x: fighter.x + at[0] * facing,
@@ -101,9 +105,10 @@ export class VfxView {
     // 시트에 그려진 방향(spriteAngle)이 실제로 날아가는 방향을 향하도록 돌린다.
     const drawn = THREE.MathUtils.degToRad(data.spriteAngle ?? 0);
     const rotation = Math.atan2(vy, vx) - (facing > 0 ? drawn : Math.PI - drawn);
-    this.#add({ sheet: data.sheet, size: data.size, tint: data.tint, facing, rotation, follow: projectile, alive });
+    // 빛 기둥처럼 떨어지는 모습 없이 바닥 표시와 착탄만 보이는 것은 sheet가 없다.
+    if (data.sheet) this.#add({ sheet: data.sheet, size: data.size, tint: data.tint, facing, rotation, follow: projectile, alive });
     if (data.groundFx) {
-      this.#add({ ...data.groundFx, flat: true, facing, x: projectile.targetX, y: 0, alive });
+      this.#add({ flat: true, y: 0, ...data.groundFx, facing, x: projectile.targetX, alive });
     }
   }
 

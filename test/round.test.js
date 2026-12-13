@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import balance from '../src/data/balance.json' with { type: 'json' };
+import challenge from '../src/data/challenge.json' with { type: 'json' };
 import fighterData from '../src/data/fighters.json' with { type: 'json' };
 import opponentData from '../src/data/opponents.json' with { type: 'json' };
 import resourceList from '../src/data/resources.json' with { type: 'json' };
@@ -203,11 +204,11 @@ test('캠페인: 이기면 다음 상대로 가고, 네 번 이기면 클리어,
 
 test('데이터: 라운드의 상대와 무대, 고유 기술 이름이 서로 맞는다', () => {
   const common = ['light', 'heavy', 'special', 'guard', 'retreat', 'jump', 'wait', 'advance', 'ignore'];
-  for (const { opponent, stage } of rounds) {
+  for (const { opponent, stage } of [...rounds, challenge]) {
     assert.ok(resourceList.includes(stages[stage].model), stage);
-    const { fighter, skills = {}, threat, shot = {}, counter, punish, neutral, far = {} } = opponentData[opponent];
+    const { fighter, skills = {}, threat, shot = {}, counter, punish, neutral, mid = {}, far = {}, rage = {} } = opponentData[opponent];
     assert.ok(fighterData[fighter], fighter);
-    for (const weights of [threat, shot, counter, punish, neutral, far]) {
+    for (const weights of [threat, shot, counter, punish, neutral, mid, far, rage.neutral ?? {}, rage.mid ?? {}]) {
       for (const name of Object.keys(weights)) assert.ok(common.includes(name) || skills[name], name);
     }
   }

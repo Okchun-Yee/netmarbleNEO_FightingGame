@@ -37,11 +37,15 @@ export function updateAirMove(fighter) {
   return false;
 }
 
-// 돌진 기술은 dash 구간 동안 같은 속도로 달려간다.
-export function updateDash(fighter) {
-  const { dash } = fighter.move;
-  if (!dash || fighter.stateFrame < dash.from || fighter.stateFrame >= dash.to) return;
-  fighter.vx = fighter.facing * dash.speed;
+// 돌진 기술은 dash 구간 동안 같은 속도로 달려간다. 구간은 여러 개일 수 있고, 속도가 음수면 물러난다.
+//   past  상대를 맞히거나 이 거리(m)만큼 지나치면 멈춘다
+export function updateDash(fighter, opponent) {
+  const { stateFrame, facing, move } = fighter;
+  const dash = [move.dash ?? []].flat().find(({ from, to }) => stateFrame >= from && stateFrame < to);
+  if (!dash) return;
+  const passed = (fighter.x - opponent.x) * facing;
+  const stopped = dash.past !== undefined && (fighter.moveConnected || passed >= dash.past);
+  fighter.vx = stopped ? 0 : facing * dash.speed;
 }
 
 export const moveLength = ({ startup, active, recovery }) => startup + active + recovery;

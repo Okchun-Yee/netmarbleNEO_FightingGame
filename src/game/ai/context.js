@@ -29,7 +29,7 @@ export class ContextBuilder {
 
   build(self, foe, projectiles) {
     this.#history.push(observe(foe, projectiles));
-    if (this.#history.length > this.reactionFrames + 1) this.#history.shift();
+    while (this.#history.length > this.reactionFrames + 1) this.#history.shift();
     const seen = this.#history[0];
     const distance = Math.abs(seen.x - self.x);
     if (self.state === 'blockstun') this.#blocked = foe.actionId;

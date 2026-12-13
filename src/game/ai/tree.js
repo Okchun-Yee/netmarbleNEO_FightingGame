@@ -25,8 +25,11 @@ const choose = (situation) =>
     (name) => ACTIONS[name] ?? action(({ executor }) => executor.skill(name)),
   );
 
-const isFar = ({ personality: { farDistance }, distance }) =>
-  Boolean(farDistance) && distance >= farDistance[0] && distance <= farDistance[1];
+// 거리가 personality의 구간(farDistance, midDistance) 안인지. 구간이 없는 상대는 항상 false다.
+const within = (name) => ({ personality: { [name]: range }, distance }) =>
+  Boolean(range) && distance >= range[0] && distance <= range[1];
+const isFar = within('farDistance');
+const isMid = within('midDistance');
 const isNewThreat = condition((c) => c.threat !== null && c.threat !== c.memory.threat);
 const isLongShot = condition((c) => c.longShot && Boolean(c.personality.shot));
 const isNewCounter = condition((c) => c.counter !== null && c.counter !== c.memory.counter);
@@ -68,6 +71,10 @@ export const tree = selector(
   sequence(
     condition((c) => !c.foeDown && c.executor.canAttack && isFar(c)),
     choose('far'),
+  ),
+  sequence(
+    condition((c) => !c.foeDown && c.executor.canAttack && isMid(c)),
+    choose('mid'),
   ),
 
   // 4. 거리 조절. 쓰러진 상대에게는 붙지 않고 기다린다.

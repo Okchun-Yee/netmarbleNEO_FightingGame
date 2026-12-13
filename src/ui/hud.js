@@ -40,8 +40,10 @@ export class Hud {
 
   // 로직 한 프레임마다 호출한다. 콤보 기술이 나가면 이름을 잠시 보여 준다.
   observe({ battle }) {
-    for (const { type, fighter } of battle.events) {
-      if (type === 'rage') this.#showLabel(this.sides[battle.fighters.indexOf(fighter)], '격노');
+    const sideOf = (fighter) => this.sides[battle.fighters.indexOf(fighter)];
+    for (const { type, fighter, defender } of battle.events) {
+      if (type === 'rage') this.#showLabel(sideOf(fighter), fighter.data.rage.label);
+      if (type === 'break') this.#showLabel(sideOf(defender), '막기 깨짐');
     }
     battle.fighters.forEach((fighter, i) => {
       const side = this.sides[i];

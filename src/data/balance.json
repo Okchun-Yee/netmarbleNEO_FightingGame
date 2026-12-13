@@ -15,6 +15,7 @@
   "holdFrames": 10,
   "blockDamageRate": 0.2,
   "blockKnockbackRate": 0.5,
+  "guardBreakDamageRate": 0.5,
   "parryFrames": 8,
   "parryRepressFrames": 24,
   "parriedFrames": 48,

@@ -294,16 +294,17 @@ test('투사체: 사거리까지만 날아가고 점프로 피할 수 있으며 
 });
 
 test('데이터: 기술, 투사체, 이펙트, 리소스 이름이 서로 맞는다', () => {
-  for (const { model, combos, moves, projectiles = {}, clips } of Object.values(fighterData)) {
+  for (const { model, combos, moves, projectiles = {}, clips, rage } of Object.values(fighterData)) {
     assert.ok(resourceList.includes(model));
     for (const { move } of combos) assert.ok(moves[move], move);
+    if (rage?.fx) assert.ok(resourceList.includes(`VFX/${rage.fx.sheet}.png`));
     for (const { spawns = [], cutin } of Object.values(moves)) {
       for (const { id } of spawns) assert.ok(projectiles[id], id);
       if (cutin) assert.ok(resourceList.includes(cutin), cutin);
     }
     const sheets = [
       ...[...Object.values(moves), ...Object.values(clips)].flatMap(({ fx = [] }) => fx.map((f) => f.sheet)),
-      ...Object.values(projectiles).flatMap((p) => [p.sheet, p.endFx, p.groundFx?.sheet ?? p.sheet]),
+      ...Object.values(projectiles).flatMap((p) => [p.sheet, p.endFx, p.groundFx?.sheet]).filter(Boolean),
     ];
     for (const sheet of sheets) assert.ok(resourceList.includes(`VFX/${sheet}.png`), sheet);
   }

@@ -499,5 +499,227 @@
         }
       }
     ]
+  },
+  "relixx_guard": {
+    "base": "relixx_idle",
+    "duration": 0.3,
+    "keys": [
+      {
+        "time": 0.12,
+        "height": -0.1,
+        "bones": {
+          "Hips": [24, 0, 0],
+          "Head": [4, 0, 0],
+          "LeftArm": [-75, 0, -90],
+          "LeftForeArm": [0, -110, 0],
+          "RightArm": [-75, 0, 90],
+          "RightForeArm": [0, 110, 0],
+          "LeftUpLeg": [-62, 0, 0],
+          "LeftLeg": [72, 0, 0],
+          "RightUpLeg": [-36, 0, 0],
+          "RightLeg": [58, 0, 0]
+        }
+      }
+    ]
+  },
+  "relixx_fold": {
+    "base": "relixx_idle",
+    "duration": 0.5,
+    "keys": [
+      {
+        "time": 0.12, "height": -0.28,
+        "bones": {
+          "Hips": [34, 0, 0],
+          "Head": [-14, 0, 0],
+          "LeftArm": [-60, 0, -60],
+          "LeftForeArm": [0, -130, 0],
+          "RightArm": [-60, 0, 60],
+          "RightForeArm": [0, 130, 0],
+          "LeftUpLeg": [-85, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [95, 0, 0]
+        }
+      },
+      {
+        "time": 0.4, "height": -0.28,
+        "bones": {
+          "Hips": [34, 0, 0],
+          "Head": [-14, 0, 0],
+          "LeftArm": [-60, 0, -60],
+          "LeftForeArm": [0, -130, 0],
+          "RightArm": [-60, 0, 60],
+          "RightForeArm": [0, 130, 0],
+          "LeftUpLeg": [-85, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [95, 0, 0]
+        }
+      }
+    ]
+  },
+  "relixx_glide": {
+    "base": "relixx_idle",
+    "duration": 1.833,
+    "keys": [
+      {
+        "time": 0.1, "height": 0.05,
+        "bones": {
+          "Hips": [-18, 0, 0],
+          "Head": [16, 0, 0],
+          "LeftArm": [-40, 0, -70],
+          "LeftForeArm": [0, -40, 0],
+          "RightArm": [-40, 0, 70],
+          "RightForeArm": [0, 40, 0],
+          "LeftUpLeg": [-45, 0, 0],
+          "LeftLeg": [40, 0, 0],
+          "RightUpLeg": [-10, 0, 0],
+          "RightLeg": [50, 0, 0]
+        }
+      },
+      {
+        "time": 0.27, "height": 0,
+        "bones": {
+          "Hips": [-18, 0, 0],
+          "Head": [16, 0, 0],
+          "LeftArm": [-40, 0, -70],
+          "LeftForeArm": [0, -40, 0],
+          "RightArm": [-40, 0, 70],
+          "RightForeArm": [0, 40, 0],
+          "LeftUpLeg": [-45, 0, 0],
+          "LeftLeg": [40, 0, 0],
+          "RightUpLeg": [-10, 0, 0],
+          "RightLeg": [50, 0, 0]
+        }
+      },
+      {
+        "time": 0.4, "height": -0.4,
+        "bones": {
+          "Hips": [52, 0, 0],
+          "Head": [-40, 0, 0],
+          "LeftArm": [40, 0, -60],
+          "LeftForeArm": [0, -10, 0],
+          "RightArm": [40, 0, 60],
+          "RightForeArm": [0, 10, 0],
+          "LeftUpLeg": [-120, 0, 0],
+          "LeftLeg": [115, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [120, 0, 0]
+        }
+      },
+      {
+        "time": 0.63, "height": -0.4,
+        "bones": {
+          "Hips": [52, 0, 0],
+          "Head": [-40, 0, 0],
+          "LeftArm": [40, 0, -60],
+          "LeftForeArm": [0, -10, 0],
+          "RightArm": [40, 0, 60],
+          "RightForeArm": [0, 10, 0],
+          "LeftUpLeg": [-120, 0, 0],
+          "LeftLeg": [115, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [120, 0, 0]
+        }
+      },
+      {
+        "time": 0.7, "height": -0.38,
+        "bones": {
+          "Hips": [82, 0, 0],
+          "Head": [-62, 0, 0],
+          "LeftArm": [55, 0, -55],
+          "LeftForeArm": [0, -5, 0],
+          "RightArm": [55, 0, 55],
+          "RightForeArm": [0, 5, 0],
+          "LeftUpLeg": [-10, 0, 0],
+          "LeftLeg": [25, 0, 0],
+          "RightUpLeg": [5, 0, 0],
+          "RightLeg": [10, 0, 0]
+        }
+      },
+      {
+        "time": 1.06, "height": -0.38,
+        "bones": {
+          "Hips": [82, 0, 0],
+          "Head": [-62, 0, 0],
+          "LeftArm": [55, 0, -55],
+          "LeftForeArm": [0, -5, 0],
+          "RightArm": [55, 0, 55],
+          "RightForeArm": [0, 5, 0],
+          "LeftUpLeg": [-10, 0, 0],
+          "LeftLeg": [25, 0, 0],
+          "RightUpLeg": [5, 0, 0],
+          "RightLeg": [10, 0, 0]
+        }
+      },
+      {
+        "time": 1.25, "height": -0.36,
+        "bones": {
+          "Hips": [52, 0, 0],
+          "Head": [-40, 0, 0],
+          "LeftArm": [40, 0, -60],
+          "LeftForeArm": [0, -10, 0],
+          "RightArm": [40, 0, 60],
+          "RightForeArm": [0, 10, 0],
+          "LeftUpLeg": [-120, 0, 0],
+          "LeftLeg": [115, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [120, 0, 0]
+        }
+      },
+      {
+        "time": 1.6, "height": -0.3,
+        "bones": {
+          "Hips": [52, 0, 0],
+          "Head": [-40, 0, 0],
+          "LeftArm": [40, 0, -60],
+          "LeftForeArm": [0, -10, 0],
+          "RightArm": [40, 0, 60],
+          "RightForeArm": [0, 10, 0],
+          "LeftUpLeg": [-120, 0, 0],
+          "LeftLeg": [115, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [120, 0, 0]
+        }
+      }
+    ]
+  },
+  "relixx_judge": {
+    "base": "relixx_idle",
+    "duration": 1.0,
+    "keys": [
+      {
+        "time": 0.2, "height": -0.05,
+        "bones": {
+          "Hips": [-14, -10, 0],
+          "Head": [12, 8, 0],
+          "RightArm": [-160, 0, 90],
+          "RightForeArm": [0, 20, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-20, 0, -60],
+          "LeftForeArm": [0, -30, 0],
+          "LeftUpLeg": [-30, 0, 0],
+          "LeftLeg": [30, 0, 0],
+          "RightUpLeg": [10, 0, 0],
+          "RightLeg": [20, 0, 0]
+        }
+      },
+      {
+        "time": 0.9, "height": -0.05,
+        "bones": {
+          "Hips": [-14, -10, 0],
+          "Head": [12, 8, 0],
+          "RightArm": [-160, 0, 90],
+          "RightForeArm": [0, 20, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-20, 0, -60],
+          "LeftForeArm": [0, -30, 0],
+          "LeftUpLeg": [-30, 0, 0],
+          "LeftLeg": [30, 0, 0],
+          "RightUpLeg": [10, 0, 0],
+          "RightLeg": [20, 0, 0]
+        }
+      }
+    ]
   }
 }

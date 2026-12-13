@@ -13,12 +13,13 @@ const score = ([mine, foes]) => `${mine} 대 ${foes}${foes === 0 ? '으로' : '�
 
 // 대전 밖의 화면들. 무엇을 보여 줄지만 정하고, 다음에 무엇을 할지는 Flow가 콜백으로 넘긴다.
 export class Screens {
-  // images: Map(경로 → <img>), fighters: fighters.json, players: players.json
-  constructor(menu, images, fighters, players) {
+  // images: Map(경로 → <img>), fighters: fighters.json, players: players.json, challenge: challenge.json
+  constructor(menu, images, fighters, players, challenge) {
     this.menu = menu;
     this.images = images;
     this.fighters = fighters;
     this.players = players;
+    this.challenge = challenge;
   }
 
   #picture(path) {
@@ -33,11 +34,21 @@ export class Screens {
     this.menu.open({ name, items, content: [...content, h('nav', items.map(({ node }) => node))], ...options });
   }
 
-  title({ start, tutorial, moves, index }) {
+  // 도전 모드를 깬 캐릭터와 최단 기록 (칭호 아이콘)
+  #record(playerId, frames) {
+    return h('span.record', this.#picture(this.challenge.badge), `${this.fighters[playerId].name} ${clock(frames)}`);
+  }
+
+  // challenge: 도전 모드를 여는 함수. 아직 잠겨 있으면 null이다.
+  title({ start, challenge, records, tutorial, moves, index }) {
+    const note = challenge
+      ? h('small', Object.keys(this.players).filter((id) => records[id]).map((id) => this.#record(id, records[id])))
+      : h('small', '본편을 클리어하면 열립니다');
+    const label = [challenge ? '도전 모드' : h('span.locked', h('i.lock'), '도전 모드'), note];
     this.#open(
       'title',
       [h('header', h('h1', 'PROJECT-F'), h('p', '읽고, 막고, 빈틈에 꽂아라'))],
-      [['게임 시작', start], ['튜토리얼', tutorial], ['조작과 콤보', moves]],
+      [['게임 시작', start], [label, challenge ?? (() => {})], ['튜토리얼', tutorial], ['조작과 콤보', moves]],
       { index },
     );
   }
@@ -56,7 +67,7 @@ export class Screens {
     );
   }
 
-  select({ choose, back }) {
+  select({ challenge, choose, back }) {
     const items = Object.entries(this.players).map(([id, player]) => {
       const { name } = this.fighters[id];
       const { calm, joy } = player.portraits;
@@ -75,9 +86,9 @@ export class Screens {
       items,
       back,
       content: [
-        h('h2.heading', '캐릭터 선택'),
+        h('h2.heading', '캐릭터 선택', challenge && h('small', '도전 모드')),
         h('div.cards', items.map(({ node }) => node)),
-        h('p.hint', '고른 캐릭터로 네 명의 상대와 싸웁니다. 도중에 바꿀 수 없습니다.'),
+        h('p.hint', challenge ? '고른 캐릭터로 천사씨와 3판 2선승으로 싸웁니다.' : '고른 캐릭터로 네 명의 상대와 싸웁니다. 도중에 바꿀 수 없습니다.'),
       ],
     });
   }
@@ -89,7 +100,9 @@ export class Screens {
     this.#open(
       'intro',
       [
-        h('h2.heading', `라운드 ${number}`, h('small', `${rounds.length}라운드 중`)),
+        campaign.challenge
+          ? h('h2.heading', '도전 모드', h('small', '3판 2선승'))
+          : h('h2.heading', `라운드 ${number}`, h('small', `${rounds.length}라운드 중`)),
         h(
           'div.versus',
           h('div.side', this.#picture(this.players[playerId].portraits.calm), h('h3', this.fighters[playerId].name)),
@@ -121,7 +134,7 @@ export class Screens {
   }
 
   gameOver({ campaign, wins, tip, retry, title }) {
-    const { current, number, playerId } = campaign;
+    const { current, number, playerId, challenge } = campaign;
     this.#open(
       'result lose',
       [
@@ -129,11 +142,43 @@ export class Screens {
         h(
           'div.text',
           h('h2.heading', '게임 오버'),
-          h('p', `라운드 ${number}에서 ${this.fighters[current.opponent].name}에게 ${score(wins)} 졌습니다.`),
+          h('p', `${challenge ? '도전 모드' : `라운드 ${number}`}에서 ${this.fighters[current.opponent].name}에게 ${score(wins)} 졌습니다.`),
           h('p.tip', h('b', '공략'), tip),
         ),
       ],
-      [[`라운드 ${number} 다시 도전`, retry], ['타이틀로', title]],
+      [[challenge ? '다시 도전' : `라운드 ${number} 다시 도전`, retry], ['타이틀로', title]],
+      { guard: true },
+    );
+  }
+
+  // 본편을 처음 깬 뒤 도전 모드가 열렸음을 알린다.
+  invitation({ challenge, accept, title }) {
+    this.#open(
+      'result invitation',
+      [
+        this.#picture(challenge.portrait),
+        h('div.text', h('h2.heading', '도전 모드가 열렸습니다'), h('p', challenge.invitation)),
+      ],
+      [['바로 도전하기', accept], ['타이틀로', title]],
+      { guard: true },
+    );
+  }
+
+  challengeClear({ campaign, best, isRecord, title }) {
+    const { playerId, current, frames } = campaign;
+    this.#open(
+      'result ending',
+      [
+        this.#picture(this.players[playerId].portraits.awe),
+        h(
+          'div.text',
+          h('h2.heading', '도전 모드 클리어'),
+          h('p', `${this.fighters[current.opponent].name}를 이기고 칭호를 얻었습니다.`),
+          h('p.next', this.#picture(this.challenge.badge), h('b', `${this.fighters[playerId].name}의 도전 증서`)),
+          h('p.time', '대전 시간 ', h('b', clock(frames)), h('span', isRecord ? '최단 기록' : `최단 ${clock(best)}`)),
+        ),
+      ],
+      [['타이틀로', title]],
       { guard: true },
     );
   }
