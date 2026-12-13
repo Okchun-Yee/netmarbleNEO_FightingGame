@@ -19,7 +19,7 @@ export class Flow {
   losses = {}; // 상대별로 연속해서 진 횟수. 많이 질수록 공략을 더 자세히 알려 준다.
 
   // data: { fighters, opponents, players, rounds, stages, tutorial }
-  // view: { matchView, hud, menu, screens, pauseScreen, tutorialPanel }
+  // view: { matchView, hud, menu, screens, pauseScreen, tutorialPanel, speech }
   constructor(data, view, keyboard) {
     Object.assign(this, view);
     this.data = data;
@@ -186,6 +186,7 @@ export class Flow {
 
   render(alpha, dt) {
     if (this.tutorial && this.mode === 'fight') this.tutorialPanel.update(this.tutorial);
+    this.speech.update(this.mode === 'fight' ? this.round : null);
     const moving = this.mode === 'fight' || this.mode === 'demo';
     this.matchView.render(moving ? alpha : 1, this.mode === 'paused' ? 0 : dt);
   }

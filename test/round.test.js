@@ -128,6 +128,64 @@ test('라운드: 둘이 동시에 쓰러지면 무승부다', () => {
   assert.deepEqual(round.wins, [0, 0]);
 });
 
+// 판을 하나씩 끝내면서 나온 대사 { side, situation }를 모은다. null이면 대사 없이 넘어간 판이다.
+function talksOf(losers) {
+  const { round, a, b } = setup();
+  const talks = losers.map((loser) => {
+    fight(round);
+    const fighters = loser === 'both' ? [a, b] : [[a, b][loser]];
+    for (const fighter of fighters) {
+      fighter.health = 0;
+      fighter.enter('ko');
+    }
+    const { game } = round;
+    let talk = null;
+    until(round, () => {
+      if (round.phase === 'talk') talk = round.talk;
+      return round.game > game || round.phase === 'done';
+    });
+    return talk;
+  });
+  assert.equal(round.talk, null);
+  return talks;
+}
+
+test('대사: 다음 판이 남았을 때만 진 쪽이 말한다', () => {
+  const behind = (side) => ({ side, situation: 'behind' });
+  const even = (side) => ({ side, situation: 'even' });
+  assert.deepEqual(talksOf([1, 1]), [behind(1), null]); // 2:0
+  assert.deepEqual(talksOf([0, 0]), [behind(0), null]); // 0:2
+  assert.deepEqual(talksOf([1, 0, 1]), [behind(1), even(0), null]); // 2:1
+  assert.deepEqual(talksOf([0, 1, 0]), [behind(0), even(1), null]); // 1:2
+  assert.deepEqual(talksOf(['both', 0, 0]), [null, behind(0), null]); // 무승부에는 진 쪽이 없다
+});
+
+test('대사: 정해진 시간 뒤에 다음 판이 시작되고, 공격 키로 건너뛸 수 있다', () => {
+  const talkLength = (button) => {
+    const keys = { command: () => makeCommand({ pressed: button ? [button] : [] }), reset() {} };
+    const { round, b } = setup(keys);
+    fight(round);
+    b.health = 0;
+    b.enter('ko');
+    until(round, () => round.phase === 'talk');
+    return until(round, () => round.phase === 'intro');
+  };
+  assert.equal(talkLength(null), balance.talkFrames);
+  assert.equal(talkLength('block'), balance.talkFrames);
+  for (const button of ['light', 'heavy']) assert.equal(talkLength(button), balance.talkGuardFrames + 1);
+});
+
+test('대사: 한 판만 하는 대전에는 나오지 않는다', () => {
+  const round = new Round(new Battle(swordsman, kona), [idle(), idle()], 1);
+  fight(round);
+  round.battle.fighters[0].health = 0;
+  round.battle.fighters[0].enter('ko');
+  until(round, () => {
+    assert.notEqual(round.phase, 'talk');
+    return round.phase === 'done';
+  });
+});
+
 test('캠페인: 이기면 다음 상대로 가고, 네 번 이기면 클리어, 지면 끝이다', () => {
   const campaign = new Campaign(rounds, 'witch');
   const met = [];
