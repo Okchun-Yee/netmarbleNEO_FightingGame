@@ -8,6 +8,9 @@ function clock(frames) {
   return `${Math.floor(seconds / 60)}분 ${String(seconds % 60).padStart(2, '0')}초`;
 }
 
+// 판 수는 0~2뿐이라 '0(영)으로'와 '1(일)로', '2(이)로'만 구분하면 된다.
+const score = ([mine, foes]) => `${mine} 대 ${foes}${foes === 0 ? '으로' : '로'}`;
+
 // 대전 밖의 화면들. 무엇을 보여 줄지만 정하고, 다음에 무엇을 할지는 Flow가 콜백으로 넘긴다.
 export class Screens {
   // images: Map(경로 → <img>), fighters: fighters.json, players: players.json
@@ -108,7 +111,7 @@ export class Screens {
         h(
           'div.text',
           h('h2.heading', `라운드 ${campaign.index} 승리`),
-          h('p', `${this.fighters[beaten.opponent].name}를 ${wins[0]} 대 ${wins[1]}로 이겼습니다.`),
+          h('p', `${this.fighters[beaten.opponent].name}를 ${score(wins)} 이겼습니다.`),
           h('p.next', h('span', '다음 상대'), this.#picture(campaign.current.portrait), h('b', this.fighters[campaign.current.opponent].name)),
         ),
       ],
@@ -126,7 +129,7 @@ export class Screens {
         h(
           'div.text',
           h('h2.heading', '게임 오버'),
-          h('p', `라운드 ${number}에서 ${this.fighters[current.opponent].name}에게 ${wins[0]} 대 ${wins[1]}로 졌습니다.`),
+          h('p', `라운드 ${number}에서 ${this.fighters[current.opponent].name}에게 ${score(wins)} 졌습니다.`),
           h('p.tip', h('b', '공략'), tip),
         ),
       ],

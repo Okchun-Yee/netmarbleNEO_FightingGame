@@ -49,7 +49,7 @@ async function build() {
   );
 
   // 코드 안의 문자열이 인라인 <script>를 일찍 닫지 않게 한다.
-  const code = (await bundle({ minify: true })).replaceAll('</script', '<\\/script');
+  const code = (await bundle({ minify: true, define: { __DEV__: 'false' } })).replaceAll('</script', '<\\/script');
   const output = html.replace(
     SCRIPT_TAG,
     () => `${resources.join('\n')}\n<script type="module">${code}</script>`,
@@ -64,7 +64,7 @@ async function build() {
 async function handleRequest(url) {
   if (url === '/') return ['text/html; charset=utf-8', await readHtml()];
   if (url === '/main.js') {
-    return ['text/javascript; charset=utf-8', await bundle({ sourcemap: 'inline' })];
+    return ['text/javascript; charset=utf-8', await bundle({ sourcemap: 'inline', define: { __DEV__: 'true' } })];
   }
   if (url.startsWith('/resources/')) {
     const path = url.slice('/resources/'.length);
