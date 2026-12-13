@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -41,7 +42,8 @@ async function build() {
 
   const resources = await Promise.all(
     (await readResourceList()).map(async (path) => {
-      const base64 = (await readResource(path)).toString('base64');
+      // 모델은 압축하면 크게 줄어든다. 브라우저에 들어 있는 DecompressionStream으로 푼다.
+      const base64 = gzipSync(await readResource(path), { level: 9 }).toString('base64');
       return `<script type="text/plain" data-resource="${path}">${base64}</script>`;
     }),
   );

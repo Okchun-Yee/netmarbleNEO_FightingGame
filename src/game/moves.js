@@ -37,6 +37,13 @@ export function updateAirMove(fighter) {
   return false;
 }
 
+// 돌진 기술은 dash 구간 동안 같은 속도로 달려간다.
+export function updateDash(fighter) {
+  const { dash } = fighter.move;
+  if (!dash || fighter.stateFrame < dash.from || fighter.stateFrame >= dash.to) return;
+  fighter.vx = fighter.facing * dash.speed;
+}
+
 export const moveLength = ({ startup, active, recovery }) => startup + active + recovery;
 
 // 여러 번 때리는 기술은 hits에 타격마다 다른 값만 적고, 나머지는 기술의 값을 쓴다.

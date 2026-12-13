@@ -8,5 +8,58 @@
     "counter": { "light": 50, "ignore": 50 },
     "punish": { "light": 55, "heavy": 35, "wait": 10 },
     "neutral": { "light": 60, "heavy": 20, "guard": 10, "wait": 10 }
+  },
+  "piyo": {
+    "fighter": "piyo",
+    "reactionFrames": 19,
+    "preferredDistance": [1.2, 2.0],
+    "attackInterval": [28, 60],
+    "skills": {
+      "triple": [{ "hold": "toward", "press": "heavy" }]
+    },
+    "threat": { "guard": 50, "retreat": 15, "jump": 5, "ignore": 30 },
+    "counter": { "light": 60, "ignore": 40 },
+    "punish": { "light": 40, "heavy": 30, "triple": 25, "wait": 5 },
+    "neutral": { "light": 25, "heavy": 35, "triple": 25, "guard": 5, "wait": 10 },
+    "farDistance": [1.6, 2.6],
+    "far": { "triple": 25, "advance": 75 }
+  },
+  "cawcaw": {
+    "fighter": "cawcaw",
+    "reactionFrames": 14,
+    "preferredDistance": [2.6, 4.2],
+    "attackInterval": [22, 48],
+    "skills": {
+      "shoot": [{ "hold": "away", "press": "heavy" }],
+      "dash": [{ "hold": "toward", "press": "heavy" }],
+      "backDash": [{ "hold": "away", "frames": 30 }, { "hold": "toward", "press": "heavy" }]
+    },
+    "threat": { "guard": 50, "retreat": 15, "jump": 10, "ignore": 25 },
+    "counter": { "light": 70, "ignore": 30 },
+    "punish": { "light": 45, "heavy": 50, "wait": 5 },
+    "neutral": { "light": 45, "heavy": 20, "backDash": 25, "wait": 10 },
+    "farDistance": [2.0, 7],
+    "far": { "shoot": 50, "dash": 30, "advance": 20 }
+  },
+  "reindeer": {
+    "fighter": "reindeer",
+    "reactionFrames": 11,
+    "preferredDistance": [1.1, 2.4],
+    "attackInterval": [20, 45],
+    "skills": {
+      "shoot": [{ "hold": "away", "press": "heavy" }],
+      "dash": [{ "hold": "toward", "press": "heavy" }],
+      "backDash": [{ "hold": "away", "frames": 26 }, { "hold": "toward", "press": "heavy" }]
+    },
+    "threat": { "guard": 50, "retreat": 15, "jump": 10, "ignore": 25 },
+    "counter": { "light": 80, "ignore": 20 },
+    "punish": { "light": 40, "heavy": 60 },
+    "neutral": { "light": 45, "heavy": 30, "backDash": 15, "wait": 10 },
+    "farDistance": [2.0, 7],
+    "far": { "shoot": 40, "dash": 35, "advance": 25 },
+    "rage": {
+      "useSpecial": true,
+      "attackInterval": [14, 32]
+    }
   }
 }

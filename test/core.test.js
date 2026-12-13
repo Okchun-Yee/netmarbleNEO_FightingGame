@@ -44,13 +44,13 @@ test('키보드: 한 프레임 안에 눌렀다 뗀 입력도 남고, 창을 벗
   fire('keyup', 'KeyZ');
   fire('keydown', 'ArrowRight');
   fire('keydown', 'ArrowRight');
-  let command = keyboard.read();
+  let command = keyboard.command();
   assert.deepEqual(command.pressed, ['light', 'right']);
   assert.deepEqual(command.released, ['light']);
   assert.deepEqual([...command.held], ['right']);
 
   target.dispatchEvent(new Event('blur'));
-  command = keyboard.read();
+  command = keyboard.command();
   assert.deepEqual(command.released, ['right']);
   assert.equal(command.held.size, 0);
   assert.deepEqual(command.pressed, []);

@@ -1,7 +1,9 @@
+import balance from '../../data/balance.json' with { type: 'json' };
 import { moveReach } from '../moves.js';
 
 const FREE = new Set(['idle', 'walk', 'block']);
 const HELPLESS = new Set(['hitstun', 'parried']);
+const CORNER_MARGIN = 0.3; // 벽에서 이 거리(m) 안이면 더 물러날 수 없다고 본다.
 const THREAT_MARGIN = 0.4; // 이 거리(m)만큼 더 멀어도 맞을 수 있다고 본다.
 const JUMP_IN_DISTANCE = 1; // 점프한 상대가 공격하기 전까지 더 다가올 수 있는 거리(m)
 const JUMP_SHOT_DISTANCE = 2.5; // 공중에서 대각선 아래로 쏘는 공격이 닿는 거리(m)
@@ -37,6 +39,7 @@ export class ContextBuilder {
       seen,
       distance,
       free: FREE.has(self.state),
+      cornered: Math.sign(self.x - seen.x) * self.x >= balance.stage.halfWidth - CORNER_MARGIN,
       foeDown: seen.down,
       foeOpen: seen.open,
       threat: this.#remember(findThreat(self, seen, distance)),

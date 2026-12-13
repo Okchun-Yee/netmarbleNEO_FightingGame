@@ -1,34 +1,40 @@
-// M2: 소드맨·위치로 코나(CPU) 또는 허수아비와 싸우는 한 판. 타이틀과 라운드 진행은 M3에서 붙인다.
+// 캐릭터로 상대 네 명과 차례로 싸운다. 타이틀과 메뉴 화면은 feature/ui에서 붙인다.
+import balance from './data/balance.json' with { type: 'json' };
 import fighterData from './data/fighters.json' with { type: 'json' };
 import opponentData from './data/opponents.json' with { type: 'json' };
 import resourceList from './data/resources.json' with { type: 'json' };
-import balance from './data/balance.json' with { type: 'json' };
+import rounds from './data/rounds.json' with { type: 'json' };
+import stages from './data/stages.json' with { type: 'json' };
 import { Keyboard } from './core/input.js';
 import { Loop } from './core/loop.js';
 import { CpuPlayer } from './game/ai/cpu.js';
 import { Battle } from './game/battle.js';
+import { Campaign } from './game/campaign.js';
+import { Round } from './game/round.js';
 import { DUMMY_MODES, Training } from './game/training.js';
 import { DebugView } from './render/debugView.js';
-import { FighterView } from './render/fighterView.js';
+import { MatchView } from './render/matchView.js';
 import { loadImage, loadModel } from './render/resources.js';
 import { SceneView } from './render/scene.js';
+import { StageView } from './render/stage.js';
 import { loadSheets, VfxView } from './render/vfx.js';
 import { Cutin } from './ui/cutin.js';
 import { Hud } from './ui/hud.js';
 
-const KO_RESET_FRAMES = 150;
-
-// T 키로 돌려 가며 고르는 상대
+// 디버그 중에 T 키로 돌려 가며 고르는 상대. 캠페인 상대 다음에 허수아비가 나온다.
+const DUMMIES = Object.keys(DUMMY_MODES).map((mode) => ({
+  data: { ...fighterData.swordsman, name: '허수아비' },
+  stage: 'evermore',
+  tint: 0x8a8f9c,
+  create: () => new Training(mode),
+}));
 const OPPONENTS = [
-  ...Object.values(opponentData).map((personality) => ({
-    data: fighterData[personality.fighter],
-    create: () => new CpuPlayer(personality),
+  ...rounds.map(({ opponent: id, stage }) => ({
+    data: fighterData[opponentData[id].fighter],
+    stage,
+    create: () => new CpuPlayer(opponentData[id]),
   })),
-  ...Object.keys(DUMMY_MODES).map((mode) => ({
-    data: { ...fighterData.swordsman, name: '허수아비' },
-    tint: 0x8a8f9c,
-    create: () => new Training(mode),
-  })),
+  ...DUMMIES,
 ];
 
 const sheetNames = resourceList
@@ -39,93 +45,89 @@ const models = new Map();
 const portraits = {};
 const [sheets] = await Promise.all([
   loadSheets(sheetNames),
-  ...Object.values(fighterData).map(async ({ model, name, moves }) => {
-    models.set(model, await loadModel(model));
-    if (moves.special.cutin) portraits[name] = await loadImage(moves.special.cutin);
+  ...resourceList
+    .filter((path) => path.endsWith('.glb'))
+    .map(async (path) => models.set(path, await loadModel(path))),
+  ...Object.values(fighterData).map(async ({ name, moves }) => {
+    if (moves.special?.cutin) portraits[name] = await loadImage(moves.special.cutin);
   }),
 ]);
 
 const keyboard = new Keyboard();
-const view = new SceneView();
-const vfx = new VfxView(view.scene, sheets);
-const debugView = new DebugView(view.scene);
-const hud = new Hud();
-const cutin = new Cutin(portraits);
+const scene = new SceneView();
+const matchView = new MatchView(
+  {
+    scene,
+    stage: new StageView(scene.scene, stages, models),
+    vfx: new VfxView(scene.scene, sheets),
+    hud: new Hud(),
+    cutin: new Cutin(portraits),
+  },
+  models,
+);
+const debugView = new DebugView(scene.scene);
 
-let playerId = 'swordsman';
+let campaign = new Campaign(rounds, 'swordsman');
 let opponentIndex = 0;
-let battle;
+let round;
 let opponent;
-let fighterViews = [];
 
-function startMatch() {
-  const player = fighterData[playerId];
-  const { data, tint, create } = OPPONENTS[opponentIndex];
-  battle = new Battle(player, data);
+function startRound() {
+  const { data, stage, tint, create } = OPPONENTS[opponentIndex];
   opponent = create();
-
-  view.scene.remove(...fighterViews.map((v) => v.object));
-  fighterViews = [
-    new FighterView(models.get(player.model), player),
-    new FighterView(models.get(data.model), data, { tint }),
-  ];
-  view.scene.add(...fighterViews.map((v) => v.object));
-  hud.setNames([player.name, data.name]);
-  resetMatch();
+  round = new Round(new Battle(fighterData[campaign.playerId], data), [keyboard, opponent]);
+  matchView.start(round, stage, { tint });
 }
 
-function resetMatch() {
-  battle.reset();
-  opponent.reset();
-  vfx.clear();
-  cutin.hide();
+function startCampaign(playerId) {
+  campaign = new Campaign(rounds, playerId);
+  opponentIndex = 0;
+  startRound();
+}
+
+function finishRound() {
+  campaign.finishRound(round.winner === 0);
+  if (campaign.status === 'playing') {
+    opponentIndex = campaign.index;
+    startRound();
+  } else {
+    startCampaign(campaign.playerId);
+  }
 }
 
 const loop = new Loop(
   () => {
-    battle.step([keyboard.read(), opponent.command(battle)]);
-    vfx.observe(battle);
-    hud.observe(battle);
-    cutin.update(battle);
-    if (battle.fighters.some((f) => f.state === 'ko' && f.stateFrame >= KO_RESET_FRAMES)) {
-      resetMatch();
-    }
+    round.step();
+    matchView.observe();
+    if (round.phase === 'done') finishRound();
   },
   (alpha, dt) => {
-    // 컷인 동안에는 로직이 멈춰 있으므로 보간하지 않는다.
-    const ratio = battle.freeze > 0 ? 1 : alpha;
-    battle.fighters.forEach((fighter, i) => fighterViews[i].update(fighter, ratio, dt));
-    vfx.update(ratio, dt);
-    hud.update(battle);
-    debugView.update(battle, opponent.label, loop.paused);
-    view.render(...fighterViews.map((v) => v.object.position));
+    debugView.update(round, opponent.label, loop.paused);
+    matchView.render(alpha, dt);
   },
 );
 
+// F2로 디버그 표시를 켠 동안에만 동작하는 키
 const debugKeys = {
-  F2: () => debugView.toggle(),
-  Digit1: () => selectPlayer('swordsman'),
-  Digit2: () => selectPlayer('witch'),
+  Digit1: () => startCampaign('swordsman'),
+  Digit2: () => startCampaign('witch'),
   KeyT: () => {
     opponentIndex = (opponentIndex + 1) % OPPONENTS.length;
-    startMatch();
+    startRound();
   },
-  KeyG: () => battle.fighters[0].addGauge(balance.gaugeMax),
-  KeyR: () => resetMatch(),
+  KeyG: () => round.battle.fighters[0].addGauge(balance.gaugeMax),
+  KeyK: () => (round.battle.fighters[1].health = 1),
+  KeyR: () => startRound(),
   KeyP: () => (loop.paused = !loop.paused),
   Period: () => loop.paused && loop.stepOnce(),
 };
 
-function selectPlayer(id) {
-  playerId = id;
-  startMatch();
-}
-
 addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey) return;
   if (event.repeat && event.code !== 'Period') return;
-  debugKeys[event.code]?.();
+  if (event.code === 'F2') debugView.toggle();
+  else if (debugView.visible) debugKeys[event.code]?.();
 });
 
-startMatch();
+startRound();
 loop.start();

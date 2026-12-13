@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { loadJson, loadTexture } from './resources.js';
 
 const FLAT_HEIGHT = 0.03;
+const RAGE_FX = { sheet: 'swordsman_charge_aura', size: 2.8, tint: '#d070ff' };
+const RAGE_HEIGHT = 1.1;
 // 타격 결과마다 닿은 자리에 띄우는 공용 이펙트
 const CONTACT_FX = {
   hit: { sheet: 'hit_spark', size: 1.3 },
@@ -66,6 +68,11 @@ export class VfxView {
       this.#add({ ...contact, x, y, facing: defender.facing });
     } else if (event.type === 'spawn') {
       this.#addProjectile(event.projectile);
+    } else if (event.type === 'rage') {
+      const { fighter } = event;
+      // 격노한 동안 캐릭터를 따라다닌다.
+      const alive = () => fighter.enraged && fighter.state !== 'ko';
+      this.#add({ ...RAGE_FX, facing: 1, follow: fighter, offsetY: RAGE_HEIGHT, alive });
     } else if (event.type === 'vanish') {
       const { x, y, facing, data } = event.projectile;
       const lowest = data.endSize * 0.35; // 폭발이 바닥에 묻히지 않게 올린다.
@@ -94,18 +101,18 @@ export class VfxView {
     // 시트에 그려진 방향(spriteAngle)이 실제로 날아가는 방향을 향하도록 돌린다.
     const drawn = THREE.MathUtils.degToRad(data.spriteAngle ?? 0);
     const rotation = Math.atan2(vy, vx) - (facing > 0 ? drawn : Math.PI - drawn);
-    this.#add({ sheet: data.sheet, size: data.size, facing, rotation, follow: projectile, alive });
+    this.#add({ sheet: data.sheet, size: data.size, tint: data.tint, facing, rotation, follow: projectile, alive });
     if (data.groundFx) {
       this.#add({ ...data.groundFx, flat: true, facing, x: projectile.targetX, y: 0, alive });
     }
   }
 
-  #add({ sheet: name, size, flat = false, facing, rotation = 0, x = 0, y = 0, follow, alive }) {
+  #add({ sheet: name, size, tint, flat = false, facing, rotation = 0, x = 0, y = 0, follow, offsetY = 0, alive }) {
     const sheet = this.sheets.get(name);
     if (!sheet) throw new Error(`읽지 않은 이펙트입니다 (fighters.json 확인): ${name}`);
     const mesh = new THREE.Mesh(
       new THREE.PlaneGeometry(size, size),
-      flat ? sheet.flat : sheet.standing,
+      flat ? sheet.flat : tint ? tinted(sheet, tint) : sheet.standing,
     );
     mesh.scale.x = facing;
     if (flat) {
@@ -117,14 +124,14 @@ export class VfxView {
       mesh.renderOrder = 1;
     }
     this.scene.add(mesh);
-    const effect = { mesh, sheet, follow, alive, time: 0 };
+    const effect = { mesh, sheet, follow, offsetY, alive, time: 0 };
     this.#effects.push(effect);
     showFrame(effect, 0);
   }
 
   update(alpha, dt) {
     this.#effects = this.#effects.filter((effect) => {
-      const { sheet, follow, mesh } = effect;
+      const { sheet, follow, offsetY, mesh } = effect;
       effect.time += dt;
       const frame = Math.floor(effect.time * sheet.fps);
       const finished = sheet.loop ? !effect.alive?.() : frame >= sheet.frames;
@@ -135,7 +142,7 @@ export class VfxView {
       showFrame(effect, frame % sheet.frames);
       if (follow) {
         mesh.position.x = THREE.MathUtils.lerp(follow.prevX, follow.x, alpha);
-        mesh.position.y = THREE.MathUtils.lerp(follow.prevY, follow.y, alpha);
+        mesh.position.y = THREE.MathUtils.lerp(follow.prevY, follow.y, alpha) + offsetY;
       }
       return true;
     });
@@ -145,6 +152,17 @@ export class VfxView {
     this.scene.remove(mesh);
     mesh.geometry.dispose();
   }
+}
+
+// 색을 바꾼 재질은 시트마다 한 번만 만들어 다시 쓴다.
+function tinted(sheet, color) {
+  sheet.tints ??= new Map();
+  if (!sheet.tints.has(color)) {
+    const material = sheet.standing.clone();
+    material.color.set(color);
+    sheet.tints.set(color, material);
+  }
+  return sheet.tints.get(color);
 }
 
 // 가로로 이어 붙인 시트에서 index번째 칸만 보이게 한다.

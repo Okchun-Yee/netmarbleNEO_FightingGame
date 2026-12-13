@@ -20,13 +20,17 @@ export class DebugView {
     document.body.append(this.text);
   }
 
+  get visible() {
+    return this.group.visible;
+  }
+
   toggle() {
     this.group.visible = !this.group.visible;
     this.text.hidden = !this.group.visible;
   }
 
-  update(battle, opponentLabel, paused) {
-    if (!this.group.visible) return;
+  update({ battle, game, phase, phaseFrame }, opponentLabel, paused) {
+    if (!this.visible) return;
 
     const { w, h } = balance.pushbox;
     battle.fighters.forEach((fighter, i) => {
@@ -38,11 +42,11 @@ export class DebugView {
     this.projectileBoxes.forEach((box, i) => place(box, battle.projectiles[i]?.box ?? null));
 
     this.text.textContent = [
-      `frame ${battle.frame}${paused ? '  [일시정지]' : ''}   거리 ${distance(battle)}m`,
+      `${game}판 ${phase} ${phaseFrame}  frame ${battle.frame}${paused ? '  [일시정지]' : ''}   거리 ${distance(battle)}m`,
       ...battle.fighters.map((f, i) => `${i + 1}P ${describe(f)}`),
       opponentLabel,
       '노랑 밀어내기 · 초록 피격 · 빨강 공격',
-      '1 소드맨 · 2 위치 · T 상대 바꾸기 · G 게이지 채우기 · R 초기화 · P 일시정지 · . 한 프레임 · F2 디버그',
+      '1 소드맨 · 2 위치 · T 상대 바꾸기 · G 게이지 채우기 · K 상대 체력 1 · R 초기화 · P 일시정지 · . 한 프레임 · F2 끄기',
     ].join('\n');
   }
 }
@@ -53,7 +57,7 @@ function describe(f) {
   let length = '';
   if (f.move) length = `/${moveLength(f.move)} ${f.movePhase}`;
   else if (['hitstun', 'blockstun', 'parried'].includes(f.state)) length = `/${f.stunFrames}`;
-  return `${f.state} ${f.stateFrame}${length}  hp ${f.health}  게이지 ${f.gauge}  콤보 [${f.chain.inputs.map((i) => i.button).join(' ')}]  x ${f.x.toFixed(2)} y ${f.y.toFixed(2)}`;
+  return `${f.state} ${f.stateFrame}${length}  hp ${f.health}  게이지 ${Math.floor(f.gauge)}  콤보 [${f.chain.inputs.map((i) => i.button).join(' ')}]  x ${f.x.toFixed(2)} y ${f.y.toFixed(2)}`;
 }
 
 function createBoxes(parent) {

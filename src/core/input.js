@@ -45,8 +45,14 @@ export class Keyboard {
     if (this.#held.delete(button)) this.#released.push(button);
   }
 
+  // 판이 새로 시작될 때 아직 처리하지 않은 입력을 버린다.
+  reset() {
+    this.#pressed = [];
+    this.#released = [];
+  }
+
   // 로직 프레임마다 한 번 호출한다. 한 프레임보다 짧게 눌렀다 뗀 입력도 pressed에 남는다.
-  read() {
+  command() {
     const command = makeCommand({
       held: this.#held,
       pressed: this.#pressed,

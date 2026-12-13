@@ -1,9 +1,9 @@
 import balance from '../data/balance.json' with { type: 'json' };
 import { axis } from '../core/input.js';
 import { holdCombo, matchCombo } from './comboMatcher.js';
-import { moveLength, startAirMove, startMove, updateAirMove } from './moves.js';
+import { moveLength, startAirMove, startMove, updateAirMove, updateDash } from './moves.js';
 
-// 상태: idle, walk, jump, attack, charge, block, hitstun, blockstun, parried, down, getup, ko
+// 상태: idle, walk, jump, attack, charge, block, hitstun, blockstun, parried, down, getup, ko, win
 // 피격 쪽 전환(hitstun, blockstun, parried, down, ko)은 hit.js가 일으키고, 끝나는 시점은 여기서 정한다.
 
 const ATTACKS = ['light', 'heavy'];
@@ -42,6 +42,7 @@ export function updateState(fighter, command, opponent, frame) {
       if (fighter.stateFrame >= balance.getupFrames) act(fighter, command, opponent, frame);
       break;
     case 'ko':
+    case 'win':
       break;
   }
 }
@@ -106,6 +107,7 @@ function updateAttack(fighter, command, opponent, frame) {
     return;
   }
   if (startCharge(fighter, command)) return;
+  updateDash(fighter);
 
   const { startup, active, hitbox } = fighter.move;
   const cancelable = fighter.chain.inputs.length > 0 && (!hitbox || fighter.moveConnected);

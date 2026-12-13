@@ -2,11 +2,13 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // path는 resources/ 기준 경로이며 src/data/resources.json에 등록돼 있어야 한다.
-// 빌드 결과에서는 HTML에 포함된 base64를, 개발 서버에서는 /resources/ 를 읽는다.
+// 빌드 결과에서는 HTML에 포함된 데이터(gzip + base64)를, 개발 서버에서는 /resources/ 를 읽는다.
 export async function loadBytes(path) {
   const embedded = document.querySelector(`script[data-resource="${path}"]`);
   if (embedded) {
-    return Uint8Array.from(atob(embedded.textContent), (c) => c.charCodeAt(0)).buffer;
+    const zipped = Uint8Array.from(atob(embedded.textContent), (c) => c.charCodeAt(0));
+    const stream = new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return new Response(stream).arrayBuffer();
   }
 
   const response = await fetch(`/resources/${path}`);
