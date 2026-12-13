@@ -68,7 +68,7 @@
   "relixx": {
     "fighter": "relixx",
     "reactionFrames": 11,
-    "preferredDistance": [1.1, 2.0],
+    "preferredDistance": [1.0, 1.5],
     "attackInterval": [26, 55],
     "skills": {
       "triple": [{ "hold": "toward", "press": "heavy" }],
@@ -77,17 +77,17 @@
     },
     "useSpecial": true,
     "threat": { "guard": 50, "retreat": 15, "jump": 10, "ignore": 25 },
-    "shot": { "guard": 50, "retreat": 5, "jump": 30, "ignore": 15 },
+    "shot": { "guard": 50, "retreat": 5, "jump": 20, "ignore": 25 },
     "counter": { "light": 80, "ignore": 20 },
     "punish": { "light": 40, "heavy": 60 },
-    "neutral": { "triple": 45, "light": 25, "heavy": 10, "glide": 10, "wait": 10 },
+    "neutral": { "triple": 30, "light": 10, "heavy": 10, "judge": 10, "glide": 5, "wait": 5 },
     "midDistance": [1.5, 2.6],
-    "mid": { "judge": 45, "glide": 10, "advance": 45 },
+    "mid": { "judge": 35, "glide": 5, "advance": 60 },
     "farDistance": [2.6, 8],
-    "far": { "glide": 60, "advance": 40 },
+    "far": { "glide": 25, "advance": 75 },
     "rage": {
-      "neutral": { "triple": 40, "light": 20, "judge": 20, "glide": 10, "wait": 10 },
-      "mid": { "judge": 65, "glide": 10, "advance": 25 }
+      "neutral": { "triple": 30, "light": 10, "heavy": 5, "judge": 20, "glide": 10 },
+      "mid": { "judge": 50, "glide": 5, "advance": 45 }
     }
   }
 }
