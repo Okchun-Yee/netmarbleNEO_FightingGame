@@ -666,7 +666,7 @@
     "health": 3450,
     "model": "Characters/imagen_relixx/imagen_relixx.glb",
     "weapons": [],
-    "walkSpeed": 3.2,
+    "walkSpeed": 4.4,
     "backSpeed": 2.8,
     "jumpVelocity": 10,
     "jumpSpeed": 3.8,
@@ -685,8 +685,8 @@
       "light": {
         "clip": "relixx_attack",
         "clipHitTime": 0.067,
-        "startup": 10, "active": 3, "recovery": 20,
-        "damage": 45, "gauge": 5,
+        "startup": 10, "active": 3, "recovery": 24,
+        "damage": 52, "gauge": 5,
         "hitbox": { "x": 0.85, "y": 0.95, "w": 1.2, "h": 0.9 },
         "hitstun": 20, "blockstun": 11,
         "knockback": 4,
@@ -696,7 +696,7 @@
         "clip": "relixx_attack2",
         "clipHitTime": 0.133,
         "startup": 24, "active": 4, "recovery": 30,
-        "damage": 95, "gauge": 15,
+        "damage": 135, "gauge": 15,
         "hitbox": { "x": 0.95, "y": 1.0, "w": 1.4, "h": 1.1 },
         "hitstun": 30, "blockstun": 16,
         "knockback": 8,
@@ -706,9 +706,9 @@
         "label": "날개 3연타",
         "prelude": { "clip": "relixx_fold", "frames": 20 },
         "clip": "relixx_attack",
-        "clipKeys": [[0, 0], [20, 0], [26, 0.067], [33, 0.3], [34, 0], [40, 0.067], [47, 0.3], [48, 0], [54, 0.067], [98, 0.433]],
-        "startup": 26, "active": 32, "recovery": 42,
-        "damage": 40, "gauge": 5,
+        "clipKeys": [[0, 0], [20, 0], [26, 0.067], [33, 0.3], [34, 0], [40, 0.067], [47, 0.3], [48, 0], [54, 0.067], [116, 0.433]],
+        "startup": 26, "active": 32, "recovery": 60,
+        "damage": 50, "gauge": 5,
         "hitbox": { "x": 0.9, "y": 0.95, "w": 1.4, "h": 1.0 },
         "hitstun": 24, "blockstun": 12,
         "knockback": 2,
@@ -716,7 +716,7 @@
         "hits": [
           { "frame": 26, "active": 4 },
           { "frame": 40, "active": 4, "hitbox": { "x": 0.9, "y": 1.3, "w": 1.5, "h": 2.2 } },
-          { "frame": 54, "active": 4, "hitbox": { "x": 0.9, "y": 1.3, "w": 1.6, "h": 2.2 }, "damage": 70, "knockback": 9, "knockdown": true }
+          { "frame": 54, "active": 4, "hitbox": { "x": 0.9, "y": 1.3, "w": 1.6, "h": 2.2 }, "damage": 90, "knockback": 9, "knockdown": true }
         ],
         "fx": [
           { "frame": 25, "sheet": "slash", "at": [1.0, 0.95], "size": 1.9 },
@@ -727,10 +727,10 @@
       "glide_strike": {
         "label": "활강 돌진",
         "clip": "relixx_glide",
-        "clipKeys": [[0, 0], [110, 1.833]],
-        "startup": 38, "active": 26, "recovery": 46,
+        "clipKeys": [[0, 0], [112, 1.833]],
+        "startup": 38, "active": 26, "recovery": 48,
         "low": 0.8,
-        "damage": 90, "gauge": 15,
+        "damage": 110, "gauge": 15,
         "guardBreak": 30,
         "dash": [
           { "from": 1, "to": 16, "speed": -7 },
@@ -749,12 +749,12 @@
         "prelude": { "clip": "relixx_judge", "frames": 48 },
         "clip": "relixx_attack2",
         "clipHitTime": 0.133,
-        "startup": 54, "active": 4, "recovery": 40,
+        "startup": 54, "active": 4, "recovery": 56,
         "armor": 54,
-        "damage": 150, "gauge": 15,
+        "damage": 265, "gauge": 15,
         "dash": { "from": 44, "to": 54, "speed": 7 },
         "hitbox": { "x": 0.95, "y": 1.0, "w": 1.5, "h": 1.6 },
-        "hitstun": 40, "blockstun": 28,
+        "hitstun": 40, "blockstun": 44,
         "knockback": 12, "blockKnockback": 20, "knockdown": true,
         "parriedFrames": 72,
         "fx": [
@@ -770,15 +770,15 @@
         "label": "성광",
         "clip": "relixx_skill",
         "clipHitTime": 0.7,
-        "startup": 28, "active": 70, "recovery": 46,
-        "invulnerable": 28,
+        "startup": 28, "active": 50, "recovery": 65,
+        "invulnerable": 12,
         "cutin": "Icons/Thumbnail_imagen/천사씨_Relixx.webp",
         "spawns": [
           { "frame": 28, "id": "holy_light" },
-          { "frame": 62, "id": "holy_light" },
-          { "frame": 96, "id": "holy_light" }
+          { "frame": 52, "id": "holy_light" },
+          { "frame": 76, "id": "holy_light" }
         ],
-        "fx": [{ "frame": 0, "sheet": "swordsman_charge_aura", "at": [0, 1.0], "size": 2.8, "frames": 98 }]
+        "fx": [{ "frame": 0, "sheet": "swordsman_charge_aura", "at": [0, 1.0], "size": 2.8, "frames": 78 }]
       }
     },
     "projectiles": {
@@ -787,7 +787,7 @@
         "groundFx": { "sheet": "swordsman_charge_aura", "size": 2.4, "flat": false, "y": 0.92 },
         "fall": { "height": 0, "lead": 0, "frames": 44, "range": 12 },
         "box": { "w": 1.7, "h": 2.8 },
-        "damage": 110, "hitstun": 36, "blockstun": 18,
+        "damage": 120, "hitstun": 36, "blockstun": 18,
         "knockback": 6, "knockdown": true
       }
     },

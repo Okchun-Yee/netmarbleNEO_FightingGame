@@ -1,7 +1,10 @@
-// npm run balance -- [swordsman|witch] [반복 횟수]   둘 다 생략하면 두 캐릭터를 20회씩 잰다.
+// npm run balance -- [challenge] [swordsman|witch] [반복 횟수]   모두 생략하면 두 캐릭터로 본편을 20회씩 잰다.
+// challenge를 붙이면 본편 대신 도전 모드(천사씨)를 잰다.
 // 사람처럼 늦게 반응하고 실수하는 봇으로 4라운드를 반복해 클리어율과 시간을 잰다.
 // 절대적인 값보다 수치를 바꾸기 전후의 비교에 쓰고, 실제 플레이 기록과 함께 본다.
 import { pathToFileURL } from 'node:url';
+import balance from '../src/data/balance.json' with { type: 'json' };
+import challenge from '../src/data/challenge.json' with { type: 'json' };
 import fighters from '../src/data/fighters.json' with { type: 'json' };
 import opponents from '../src/data/opponents.json' with { type: 'json' };
 import rounds from '../src/data/rounds.json' with { type: 'json' };
@@ -22,10 +25,12 @@ const MAX_ROUND_FRAMES = 15 * 60 * FPS; // 승부가 나지 않아도 여기서 
 //   drop     콤보를 중간에 놓칠 확률
 //   heavy    콤보를 강공격으로 시작할 확률
 //   special  특수공격을 아끼지 않는 정도 (1이 최대)
+//   read     예고 동작을 알아보고 알맞게 대응할 확률 (천사씨의 기술)
+//   timing   패링과 점프를 누르는 시점의 오차 (프레임, 앞뒤로)
 export const LEVELS = {
-  초보: { delay: 26, guard: 0.4, counter: 0.35, pause: [60, 130], drop: 0.45, heavy: 0.35, special: 0.5 },
-  보통: { delay: 20, guard: 0.6, counter: 0.6, pause: [45, 100], drop: 0.25, heavy: 0.25, special: 0.8 },
-  숙련: { delay: 15, guard: 0.8, counter: 0.85, pause: [30, 70], drop: 0.08, heavy: 0.2, special: 1 },
+  초보: { delay: 26, guard: 0.4, counter: 0.35, pause: [60, 130], drop: 0.45, heavy: 0.35, special: 0.5, read: 0.2, timing: 12 },
+  보통: { delay: 20, guard: 0.6, counter: 0.6, pause: [45, 100], drop: 0.25, heavy: 0.25, special: 0.8, read: 0.45, timing: 8 },
+  숙련: { delay: 15, guard: 0.8, counter: 0.85, pause: [30, 70], drop: 0.08, heavy: 0.2, special: 1, read: 0.7, timing: 5 },
 };
 
 // 캐릭터마다 다른 싸우는 방식
@@ -48,6 +53,12 @@ const ATTACKING = new Set(['attack', 'charge']);
 const DOWN = new Set(['down', 'getup', 'ko']);
 const THREAT_DISTANCE = 4; // 이 거리(m) 안에서 시작한 공격만 막으려고 한다.
 const CHARGE_FRAMES = 50;
+const PARRY_NOTICE = 12; // 패링에 성공한 것을 알아보고 반격을 누르기까지의 시간
+
+// 예고를 보고 정해진 방법으로 대응해야 하는 기술 (GDD 6-5). 그 밖의 공격은 모두 막기로 대응한다.
+const { glide_strike: glide, judgement_blow: judgement, wing_triple: triple } = fighters.relixx.moves;
+const RESPONSES = { glide_strike: 'jumpOver', judgement_blow: 'parry', wing_triple: 'guardAll', special: 'walkAway' };
+const WALK_FRAMES = 115; // 빛 기둥 세 개가 다 내려올 때까지
 
 const charge = (button) => [
   { pressed: [button], held: [button] },
@@ -71,6 +82,7 @@ export class HumanBot {
     this.threat = null;
     this.guardUntil = 0;
     this.blocked = false;
+    this.plan = null; // 예고를 알아본 기술에 대한 대응 { until, command }
   }
 
   command(battle) {
@@ -82,12 +94,21 @@ export class HumanBot {
 
     if (!FREE.has(me.state) && !ATTACKING.has(me.state)) {
       this.script = [];
+      this.plan = null;
       if (me.state === 'blockstun') this.blocked = true;
       return makeCommand({ held: frame < this.guardUntil ? ['block'] : [] });
     }
     if (this.script.length > 0) return this.#next();
 
-    this.#noticeThreat(seen, distance, frame);
+    if (me.chain.inputs[0]?.button === 'parry' && frame < me.chain.deadline) {
+      this.plan = null;
+      const wait = me.chain.deadline - balance.parryComboFrames + PARRY_NOTICE - frame;
+      this.script = [...Array(Math.max(0, wait)).fill({}), { pressed: ['heavy'], held: [toward] }];
+      return this.#next();
+    }
+    if (!this.#readMove(seen, me, foe, frame)) this.#noticeThreat(seen, distance, frame);
+    if (this.plan && frame >= this.plan.until) this.plan = null;
+    if (this.plan) return this.plan.command(frame);
     if (this.blocked) {
       this.blocked = false;
       if (foe.movePhase === 'recovery' && this.#chance(this.level.counter)) {
@@ -125,10 +146,41 @@ export class HumanBot {
       x: foe.x,
       down: DOWN.has(foe.state),
       attack: foe.movePhase === 'startup' || foe.movePhase === 'active' ? foe.actionId : null,
+      moveId: foe.moveId,
+      startedAt: battle.frame - foe.stateFrame,
       projectile: battle.projectiles.find((p) => p.owner === foe)?.actionId ?? null,
     });
     if (this.history.length > this.level.delay) this.history.shift();
     return this.history[0];
+  }
+
+  // 예고 동작을 알아보면 그 기술에 맞는 대응을 계획한다. 못 알아보면 다른 공격처럼 막는다.
+  #readMove({ attack, moveId, startedAt }, me, foe, frame) {
+    const response = attack !== null && RESPONSES[moveId];
+    if (!response || attack === this.threat || foe.data !== fighters.relixx) return false;
+    if (!this.#chance(this.level.read)) return false;
+    this.threat = attack;
+    const error = this.rng.int(-this.level.timing, this.level.timing);
+    const [toward, away] = foe.x > me.x ? ['right', 'left'] : ['left', 'right'];
+    if (response === 'guardAll') {
+      this.guardUntil = startedAt + triple.startup + triple.active;
+    } else if (response === 'jumpOver') {
+      const at = Math.max(frame + 1, startedAt + glide.startup - 2 + error);
+      this.#plan(at + 2, (now) => (now === at ? { pressed: ['up'], held: [toward] } : {}));
+      this.nextAttack = at + 50; // 넘자마자 뒤에서 때린다.
+    } else if (response === 'parry') {
+      const at = Math.max(frame + 1, startedAt + judgement.startup - 4 + error);
+      const until = startedAt + judgement.startup + judgement.active;
+      this.#plan(until, (now) => ({ pressed: now === at ? ['block'] : [], held: now >= at ? ['block'] : [] }));
+    } else {
+      const room = 5 - Math.abs(me.x) * Math.sign(me.x * (away === 'right' ? 1 : -1));
+      this.#plan(frame + WALK_FRAMES, () => ({ held: [room > 2.5 ? away : toward] }));
+    }
+    return true;
+  }
+
+  #plan(until, commandAt) {
+    this.plan = { until, command: (now) => makeCommand(commandAt(now)) };
   }
 
   // 같은 공격에는 막을지 한 번만 정한다.
@@ -186,7 +238,7 @@ export function playRound(playerId, opponentId, level, seeds) {
   return Object.assign(result, { won: round.winner === 0, games: round.game, gamesWon: round.wins[0] });
 }
 
-function measure(playerId, level, repeat) {
+function measure(playerId, level, repeat, rounds) {
   const percent = (part, whole) => `${Math.round((part / whole) * 100)}%`;
   const rows = {};
   let clear = 1;
@@ -216,17 +268,19 @@ function main() {
   const args = process.argv.slice(2);
   const players = args.filter((arg) => arg in STYLES);
   const count = args.find((arg) => /^[1-9]\d*$/.test(arg));
-  const unknown = args.find((arg) => !players.includes(arg) && arg !== count);
+  const isChallenge = args.includes('challenge');
+  const unknown = args.find((arg) => !players.includes(arg) && arg !== count && arg !== 'challenge');
   if (unknown) {
-    console.error(`알 수 없는 값입니다: ${unknown} (캐릭터: ${Object.keys(STYLES).join(', ')}, 반복 횟수: 1 이상)`);
+    console.error(`알 수 없는 값입니다: ${unknown} (도전 모드: challenge, 캐릭터: ${Object.keys(STYLES).join(', ')}, 반복 횟수: 1 이상)`);
     process.exitCode = 1;
     return;
   }
   const repeat = Number(count ?? 20);
+  const opponentsToMeet = isChallenge ? [challenge] : rounds;
 
   for (const playerId of players.length ? players : Object.keys(STYLES)) {
     for (const [name, level] of Object.entries(LEVELS)) {
-      const { rows, clear, fightMinutes, totalMinutes } = measure(playerId, level, repeat);
+      const { rows, clear, fightMinutes, totalMinutes } = measure(playerId, level, repeat, opponentsToMeet);
       console.log(
         `\n${fighters[playerId].name} · ${name}: 한 번에 클리어 ${Math.round(clear * 100)}%, ` +
           `대전 시간 ${fightMinutes.toFixed(1)}분, 화면 이동 포함 ${totalMinutes.toFixed(1)}분 (${repeat}회)`,
