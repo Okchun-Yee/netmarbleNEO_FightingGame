@@ -17,14 +17,7 @@ export class DamageNumbers {
   constructor(scene, glyphs) {
     this.scene = scene;
     this.glyphs = glyphs;
-    // 반투명으로 섞지 않고 글자 부분만 그린다. 캐릭터와 이펙트보다 앞에 보인다.
-    this.material = new THREE.MeshBasicMaterial({
-      map: glyphs.texture,
-      alphaTest: 0.5,
-      transparent: true, // 이펙트(renderOrder 1)보다 나중에 그리기 위한 분류
-      depthTest: false,
-      depthWrite: false,
-    });
+    this.materials = new Map(); // 불투명도 → 재질
   }
 
   clear() {
@@ -32,8 +25,8 @@ export class DamageNumbers {
     this.#numbers = [];
   }
 
-  add({ damage, attacker, defender }, { color, size }) {
-    const mesh = new THREE.Mesh(this.#geometry(String(damage), color, size), this.material);
+  add({ damage, attacker, defender }, { color, opacity, size }) {
+    const mesh = new THREE.Mesh(this.#geometry(String(damage), color, size), this.#material(opacity));
     mesh.renderOrder = 2;
     this.scene.add(mesh);
     const { arc, drop } = effects.number;
@@ -66,6 +59,21 @@ export class DamageNumbers {
   #remove({ mesh }) {
     this.scene.remove(mesh);
     mesh.geometry.dispose();
+  }
+
+  // 글자 부분만 그린다. 캐릭터와 이펙트보다 앞에 보인다.
+  #material(opacity) {
+    if (!this.materials.has(opacity)) {
+      const material = new THREE.MeshBasicMaterial({
+        map: this.glyphs.texture,
+        opacity,
+        transparent: true, // 이펙트(renderOrder 1)보다 나중에 그리기 위한 분류이기도 하다.
+        depthTest: false,
+        depthWrite: false,
+      });
+      this.materials.set(opacity, material);
+    }
+    return this.materials.get(opacity);
   }
 
   // 글자마다 사각형 하나씩, 전체의 가운데가 원점에 오게 놓는다.

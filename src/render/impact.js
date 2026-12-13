@@ -4,13 +4,14 @@ import { moveKind } from '../game/moves.js';
 const { impact, result, number, camera } = effects;
 
 // 타격 하나를 얼마나 세게 보여 줄지 정한다. 데미지가 없는 사건(패링, 소환 등)이면 null
-//   color 숫자 색, size 글자 높이(m), shake 흔들림(m), zoom 다가가는 비율, flash 번쩍임(0~1)
+//   color 숫자 색, opacity 숫자 불투명도(막은 데미지만 낮다), size 글자 높이(m), shake 흔들림(m), zoom 다가가는 비율, flash 번쩍임(0~1)
 export function impactOf({ type, attacker, defender, damage, moveId }, player) {
   if (!result[type] || !damage) return null;
   const { color, size, shake, zoom } = impact[moveKind(attacker.data, moveId)];
   const taken = defender === player; // 플레이어가 맞았는지. 맞으면 더 흔들리고 카메라가 다가간다.
   return {
-    color,
+    color: result[type].color ?? color,
+    opacity: result[type].opacity ?? 1,
     size: size * result[type].size,
     shake: shake * result[type].shake * (taken ? camera.takenShake : 1),
     zoom: taken && type !== 'block' ? zoom : 0,
@@ -19,7 +20,7 @@ export function impactOf({ type, attacker, defender, damage, moveId }, player) {
 }
 
 // 데미지 숫자의 움직임. 크게 튀어나왔다가(birth punch) 제 크기로 돌아오며 포물선(arc)을 그린다.
-// 끝까지 불투명하고(text solid), 사라질 때는 흐려지지 않고 작아진다. 다 끝나면 null
+// 투명도는 끝까지 그대로이고(text solid), 사라질 때는 흐려지지 않고 작아진다. 다 끝나면 null
 export function numberPose(time, drift) {
   const { life, punch, arc, shrink } = number;
   if (time >= life) return null;

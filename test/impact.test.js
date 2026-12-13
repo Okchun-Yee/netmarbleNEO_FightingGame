@@ -85,6 +85,7 @@ test('피격이 타격보다 더 흔들리고, 카메라는 맞았을 때만 다
   const blocked = strike(fighters.swordsman, 'heavy', { block: true });
   const guard = impactOf(blocked.event, blocked.b);
   assert.deepEqual([blocked.event.type, guard.flash, guard.zoom], ['block', 0, 0]);
+  assert.deepEqual([taken.color, taken.opacity, guard.color, guard.opacity], ['gold', 1, 'white', 0.7]);
   assert.ok(guard.shake < taken.shake && guard.size < taken.size);
   assert.equal(impactOf({ ...event, type: 'parry', damage: 0 }, a), null);
 });
