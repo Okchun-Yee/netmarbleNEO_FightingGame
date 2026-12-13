@@ -50,6 +50,7 @@ function judge(strike, frame) {
 function applyHit(strike, frame) {
   const { attacker, defender, hit, index, projectile } = strike;
   const type = judge(strike, frame);
+  const { moveId } = projectile ?? attacker;
   const rate = { hit: 1, block: balance.blockDamageRate, break: balance.guardBreakDamageRate, parry: 0 }[type];
   const damage = Math.round(hit.damage * attacker.damageRate * rate);
 
@@ -65,7 +66,7 @@ function applyHit(strike, frame) {
   if (type === 'hit') attacker.addGauge(hit.gauge);
   else attacker.breakChain(); // 막히거나 패링당하면 콤보가 끊긴다.
 
-  return { type, attacker, defender, damage, hit, projectile, ...contactPoint(strike) };
+  return { type, attacker, defender, damage, hit, moveId, projectile, ...contactPoint(strike) };
 }
 
 // 패링에 성공하면 바로 움직일 수 있고, 근접 공격을 한 상대는 크게 굳는다.

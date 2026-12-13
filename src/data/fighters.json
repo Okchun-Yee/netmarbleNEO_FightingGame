@@ -746,6 +746,7 @@
       },
       "judgement_blow": {
         "label": "심판의 일격",
+        "kind": "heavy",
         "prelude": { "clip": "relixx_judge", "frames": 48 },
         "clip": "relixx_attack2",
         "clipHitTime": 0.133,

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { STEP } from '../core/loop.js';
+import effects from '../data/effects.json' with { type: 'json' };
 import { createCustomClips } from './customClips.js';
 
 const BLEND_SECONDS = 0.07;
@@ -14,6 +15,8 @@ export class FighterView {
   #blend = 1;
   #loopTime = 0;
   #actionId = null;
+  #materials = [];
+  #flash = { strength: 0, time: 0, uniform: { value: 0 } };
 
   constructor(gltf, data, { tint } = {}) {
     this.data = data;
@@ -31,10 +34,9 @@ export class FighterView {
       }
       if (!node.isMesh) return;
       node.frustumCulled = false; // 스킨 메시는 동작에 따라 경계가 달라져 잘못 잘릴 수 있다.
-      if (tint) {
-        node.material = node.material.clone();
-        node.material.color.multiply(new THREE.Color(tint));
-      }
+      node.material = flashable(node.material, this.#flash.uniform);
+      if (tint) node.material.color.multiply(new THREE.Color(tint));
+      this.#materials.push(node.material);
     });
     this.model = model;
     this.mixer = new THREE.AnimationMixer(model);
@@ -44,7 +46,20 @@ export class FighterView {
     this.object.add(model);
   }
 
+  // 맞은 순간 몸 전체가 번쩍인다.
+  flash(strength) {
+    if (strength > 0) Object.assign(this.#flash, { strength, time: 0 });
+  }
+
+  dispose() {
+    for (const material of this.#materials) material.dispose();
+  }
+
   update(fighter, alpha, dt) {
+    const { strength, time, uniform } = this.#flash;
+    uniform.value = strength * Math.max(0, 1 - time / effects.flash.seconds);
+    this.#flash.time += dt;
+
     this.object.position.set(
       THREE.MathUtils.lerp(fighter.prevX, fighter.x, alpha),
       THREE.MathUtils.lerp(fighter.prevY, fighter.y, alpha),
@@ -119,6 +134,20 @@ export class FighterView {
     const progress = Math.min(Math.max(0, frame) * STEP * speed, Math.abs(to - from));
     return from + Math.sign(to - from) * progress;
   }
+}
+
+// 같은 모델을 쓰는 다른 캐릭터까지 번쩍이지 않도록 재질을 복사하고, 마지막 색을 섞는 값(uniform)을 넣는다.
+const FLASH_COLOR = new THREE.Color(effects.flash.color);
+function flashable(source, uniform) {
+  const material = source.clone();
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.flash = uniform;
+    shader.uniforms.flashColor = { value: FLASH_COLOR };
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', 'uniform float flash;\nuniform vec3 flashColor;\nvoid main() {')
+      .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, flashColor, flash);');
+  };
+  return material;
 }
 
 // 본 동작 앞에 나오는 준비 동작(달리기, 웅크리기 등). 끝났거나 없으면 null

@@ -32,13 +32,14 @@ export class SceneView {
   }
 
   // 두 캐릭터가 항상 함께 보이도록 가운데를 비추고, 멀어지면 뒤로 물러난다.
-  render(a, b) {
+  // impact: 타격에 따른 흔들림과 당김 (CameraImpact)
+  render(a, b, impact) {
     const viewWidth = Math.max(MIN_VIEW_WIDTH, Math.abs(a.x - b.x) + VIEW_MARGIN);
     const viewHeight = viewWidth / this.camera.aspect;
-    const distance = viewHeight / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-    const x = (a.x + b.x) / 2;
+    const distance = ((1 - impact.zoom) * viewHeight) / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+    const x = (a.x + b.x) / 2 + impact.x;
     // 세로로 여유가 있을수록 시선을 올려 바닥이 화면 아래쪽에 오게 한다.
-    const y = Math.max(LOOK_HEIGHT, viewHeight * 0.3) + Math.max(a.y, b.y) * JUMP_FOLLOW;
+    const y = Math.max(LOOK_HEIGHT, viewHeight * 0.3) + Math.max(a.y, b.y) * JUMP_FOLLOW + impact.y;
     this.camera.position.set(x, y + distance * 0.06, distance);
     this.camera.lookAt(x, y, 0);
     this.renderer.render(this.scene, this.camera);

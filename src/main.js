@@ -13,6 +13,7 @@ import { Loop } from './core/loop.js';
 import { Flow } from './flow.js';
 import { CpuPlayer } from './game/ai/cpu.js';
 import { DUMMY_MODES, Training } from './game/training.js';
+import { DamageNumbers, loadGlyphs } from './render/damageNumbers.js';
 import { DebugView } from './render/debugView.js';
 import { MarkerView } from './render/marker.js';
 import { MatchView } from './render/matchView.js';
@@ -28,6 +29,8 @@ import { Screens } from './ui/screens.js';
 import { Speech } from './ui/speech.js';
 import { TutorialPanel } from './ui/tutorialPanel.js';
 
+const NUMBER_SHEET = 'damage_numbers'; // 이펙트가 아니라 글자를 모아 둔 시트
+
 const loading = document.querySelector('#loading');
 
 // 모델과 이미지를 모두 읽는 동안 진행률을 보여 준다.
@@ -41,19 +44,21 @@ async function loadAll() {
   });
   const sheetNames = resourceList
     .filter((path) => path.startsWith('VFX/') && path.endsWith('.png'))
-    .map((path) => path.slice('VFX/'.length, -'.png'.length));
+    .map((path) => path.slice('VFX/'.length, -'.png'.length))
+    .filter((name) => name !== NUMBER_SHEET);
   const sheets = loadSheets(sheetNames);
-  tasks.push(sheets);
+  const glyphs = loadGlyphs(NUMBER_SHEET);
+  tasks.push(sheets, glyphs);
 
   let finished = 0;
   for (const task of tasks) {
     task.then(() => loading.style.setProperty('--done', `${(++finished / tasks.length) * 100}%`), () => {});
   }
   await Promise.all(tasks);
-  return { models, images, sheets: await sheets };
+  return { models, images, sheets: await sheets, glyphs: await glyphs };
 }
 
-function start({ models, images, sheets }) {
+function start({ models, images, sheets, glyphs }) {
   const portraits = {};
   for (const { name, moves } of Object.values(fighters)) {
     if (moves.special?.cutin) portraits[name] = images.get(moves.special.cutin).cloneNode();
@@ -66,6 +71,7 @@ function start({ models, images, sheets }) {
       scene,
       stage: new StageView(scene.scene, stages, models),
       vfx: new VfxView(scene.scene, sheets),
+      numbers: new DamageNumbers(scene.scene, glyphs),
       hud,
       cutin: new Cutin(portraits),
       marker: new MarkerView(scene.scene),

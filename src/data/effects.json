@@ -1,0 +1,21 @@
+{
+  "impact": {
+    "light": { "color": "white", "size": 0.42, "shake": 0.035, "zoom": 0.02 },
+    "heavy": { "color": "gold", "size": 0.54, "shake": 0.08, "zoom": 0.05 },
+    "special": { "color": "red", "size": 0.68, "shake": 0.13, "zoom": 0.08 }
+  },
+  "result": {
+    "hit": { "size": 1, "shake": 1, "flash": 0.9 },
+    "break": { "size": 1, "shake": 1.2, "flash": 0.9 },
+    "block": { "size": 0.7, "shake": 0.35, "flash": 0 }
+  },
+  "number": {
+    "life": 0.8,
+    "punch": { "from": 0.4, "peak": 1.8, "rise": 0.05, "settle": 0.17 },
+    "arc": { "vx": 0.5, "spread": 0.5, "vy": 3.0, "gravity": 8 },
+    "shrink": 0.1,
+    "drop": 0.2
+  },
+  "camera": { "takenShake": 1.5, "shakeSeconds": 0.28, "shakeHz": 17, "zoomSeconds": 0.32 },
+  "flash": { "seconds": 0.14, "color": "#ffffff" }
+}
