@@ -1,29 +1,44 @@
+import music from '../data/music.json' with { type: 'json' };
 import sounds from '../data/sounds.json' with { type: 'json' };
 import { loadSave, writeSave } from '../core/save.js';
+import { MusicPlayer } from './musicPlayer.js';
 import { normalGain, whoosh } from './samples.js';
 
 export const VOLUME_STEPS = 10;
 
-// 효과음을 재생하고 음량을 관리한다. 브라우저는 사용자가 무언가 누르기 전에는 소리를 내지 않는다.
+const DEFAULTS = { effects: sounds.defaultVolume, music: music.defaultVolume };
+
+// 효과음을 재생하고, 효과음과 배경음악의 음량을 관리한다. 브라우저는 사용자가 무언가 누르기 전에는 소리를 내지 않는다.
 export class SoundPlayer {
   #variants = new Map(); // 소리 이름 → [{ buffer, gain }]
   #turn = new Map(); // 파일이 여러 개인 소리는 번갈아 재생한다.
+  #woken = false;
+  #loudness = { ...DEFAULTS }; // 하나만 껐다가 켤 때 돌아갈 크기
   onChange = null; // 음량이나 음소거가 바뀌면 부른다 (열려 있는 음량 항목이 쓴다).
 
   constructor() {
-    const { soundVolume = sounds.defaultVolume, muted = false } = loadSave();
-    this.volume = soundVolume; // 0 ~ VOLUME_STEPS
+    const { soundVolume = DEFAULTS.effects, musicVolume = DEFAULTS.music, muted = false } = loadSave();
+    this.volumes = { effects: soundVolume, music: musicVolume }; // 0 ~ VOLUME_STEPS
     this.muted = muted;
     this.context = new AudioContext();
-    this.master = this.context.createGain();
+    this.outputs = { effects: this.context.createGain(), music: this.context.createGain() };
+    for (const node of Object.values(this.outputs)) node.gain.value = 0;
     // 여러 소리가 겹쳐도 찢어지지 않게 큰 소리만 눌러 준다.
     this.limiter = new DynamicsCompressorNode(this.context, { threshold: -6, knee: 4, ratio: 20, attack: 0.002, release: 0.12 });
-    this.master.connect(this.limiter).connect(this.context.destination);
+    for (const node of Object.values(this.outputs)) node.connect(this.limiter);
+    this.limiter.connect(this.context.destination);
+    this.music = new MusicPlayer(this.context, this.outputs.music);
     this.#apply();
     for (const type of ['keydown', 'pointerdown']) addEventListener(type, () => this.#wake(), { capture: true });
+    // 다른 탭을 보는 동안에는 음악도 멈춘다.
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.context.suspend();
+      else if (this.#woken) this.context.resume();
+    });
   }
 
   #wake() {
+    this.#woken = true;
     if (this.context.state === 'suspended') this.context.resume();
   }
 
@@ -52,7 +67,7 @@ export class SoundPlayer {
   }
 
   play(id) {
-    if (this.muted || this.volume === 0) return;
+    if (this.muted || this.volumes.effects === 0) return;
     const variants = this.#variants.get(id);
     const turn = this.#turn.get(id) ?? 0;
     this.#turn.set(id, turn + 1);
@@ -64,28 +79,41 @@ export class SoundPlayer {
     source.playbackRate.value = 1 + (Math.random() * 2 - 1) * vary; // 같은 소리가 기계적으로 들리지 않게 한다.
     const level = this.context.createGain();
     level.gain.value = gain * volume;
-    source.connect(level).connect(this.master);
+    source.connect(level).connect(this.outputs.effects);
     source.start();
   }
 
-  // 0이나 음소거에서 올리면 다시 들린다.
-  setVolume(volume) {
-    this.volume = Math.max(0, Math.min(VOLUME_STEPS, volume));
+  // 음소거 중이었으면 함께 푼다.
+  setVolume(channel, volume) {
+    this.volumes[channel] = Math.max(0, Math.min(VOLUME_STEPS, volume));
     this.muted = false;
-    this.#apply();
-    writeSave({ soundVolume: this.volume, muted: this.muted });
+    this.#save();
+  }
+
+  // 효과음이나 배경음악 하나만 끄고 켠다.
+  toggle(channel) {
+    const volume = this.volumes[channel];
+    if (this.muted && volume > 0) return this.toggleMute();
+    if (volume > 0) this.#loudness[channel] = volume;
+    this.setVolume(channel, volume > 0 ? 0 : this.#loudness[channel]);
   }
 
   toggleMute() {
-    if (this.volume === 0) return this.setVolume(sounds.defaultVolume);
     this.muted = !this.muted;
+    this.#save();
+  }
+
+  #save() {
     this.#apply();
-    writeSave({ muted: this.muted });
+    writeSave({ soundVolume: this.volumes.effects, musicVolume: this.volumes.music, muted: this.muted });
   }
 
   #apply() {
-    // 귀에는 크기의 제곱에 가깝게 들리므로 단계가 고르게 느껴지도록 제곱한다.
-    this.master.gain.value = this.muted ? 0 : (this.volume / VOLUME_STEPS) ** 2;
+    for (const [channel, node] of Object.entries(this.outputs)) {
+      // 귀에는 크기의 제곱에 가깝게 들리므로 단계가 고르게 느껴지도록 제곱한다.
+      const gain = this.muted ? 0 : (this.volumes[channel] / VOLUME_STEPS) ** 2;
+      node.gain.setTargetAtTime(gain, this.context.currentTime, 0.01);
+    }
     this.onChange?.();
   }
 }

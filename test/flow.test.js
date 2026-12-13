@@ -29,14 +29,16 @@ function setup({ firstRun = false, save = { tutorial: true } } = {}) {
   const matchView = { start() {}, observe() {}, render() {} };
   const keyboard = { command: () => makeCommand(), reset() {} };
   const played = [];
-  const sound = { play: (id) => played.push(id), toggleMute: () => played.push('mute') };
+  const tracks = []; // 튼 음악. 멈추면 null
+  const music = { ducked: false, duck: (on) => (music.ducked = on), play: (track) => track !== tracks.at(-1) && tracks.push(track) };
+  const sound = { play: (id) => played.push(id), toggleMute: () => played.push('mute'), music };
   const flow = new Flow(
     { fighters, opponents, players, rounds, challenge, stages, tutorial },
     { matchView, hud: {}, menu, screens, pauseScreen, tutorialPanel, speech, sound },
     keyboard,
   );
   flow.showTitle();
-  return { flow, shown, listeners, played, readSave: () => JSON.parse(saved.get('project-f')) };
+  return { flow, shown, listeners, played, tracks, music, readSave: () => JSON.parse(saved.get('project-f')) };
 }
 
 function knockOut(flow, side) {
@@ -298,4 +300,28 @@ test('소리: 타이틀 뒤의 시범 대전은 조용하고, 결과와 해제 �
   assert.equal(played.at(-1), 'lose');
   listeners.keydown({ code: 'KeyM' });
   assert.equal(played.at(-1), 'mute');
+});
+
+test('음악: 메뉴와 튜토리얼은 타이틀 곡, 대전은 무대 곡이고 결과 화면에서는 멈춘다', () => {
+  const { flow, shown, tracks } = setup();
+  flow.startTutorial();
+  flow.showTitle();
+  assert.deepEqual(tracks, ['title']); // 끊기지 않고 이어진다.
+  clearStory(flow, shown);
+  assert.deepEqual(tracks, ['title', 'evermore', null, 'sands', null, 'witch', null, 'witch_boss', null, 'title']);
+  flow.startChallenge('witch');
+  assert.equal(tracks.at(-1), 'evermore_sky');
+});
+
+test('음악: 멈추면 작아지고, 계속하거나 타이틀로 가면 돌아온다', () => {
+  const { flow, shown, listeners, tracks, music } = setup();
+  flow.startCampaign('swordsman');
+  shown.choices.start();
+  listeners.keydown({ code: 'Escape' });
+  assert.equal(music.ducked, true);
+  shown.choices.resume();
+  assert.equal(music.ducked, false);
+  flow.pause();
+  shown.choices.title();
+  assert.deepEqual([music.ducked, tracks.at(-1)], [false, 'title']);
 });
