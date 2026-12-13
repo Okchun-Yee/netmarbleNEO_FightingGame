@@ -1,6 +1,30 @@
 [
-  { "opponent": "kona", "stage": "evermore" },
-  { "opponent": "piyo", "stage": "sands" },
-  { "opponent": "cawcaw", "stage": "witch" },
-  { "opponent": "reindeer", "stage": "witch_boss" }
+  {
+    "opponent": "kona",
+    "stage": "evermore",
+    "portrait": "Icons/Thumbnail_imagen/코나_Kona.webp",
+    "intro": "성길을 막아선 꼬마 용. 느리고 단순하게 다가와 때립니다.",
+    "tip": "공격이 느립니다. C로 막은 직후에 Z를 세 번 이어 보세요."
+  },
+  {
+    "opponent": "piyo",
+    "stage": "sands",
+    "portrait": "Icons/Thumbnail_imagen/피요_WoodenFairy.webp",
+    "intro": "유적길의 나무 요정. 지팡이로 쉬지 않고 찌릅니다.",
+    "tip": "찌르기는 세 번 이어집니다. 끝까지 막고 나서 반격하세요."
+  },
+  {
+    "opponent": "cawcaw",
+    "stage": "witch",
+    "portrait": "Icons/Thumbnail_imagen/카우카우_Cawcaw_Darkness.webp",
+    "intro": "밤길의 신사. 멀리서 깃털을 날리다가 순식간에 파고듭니다.",
+    "tip": "뒤로 물러나면 돌진이 옵니다. 막을 준비를 하고, 깃털은 점프로 넘으세요."
+  },
+  {
+    "opponent": "reindeer",
+    "stage": "witch_boss",
+    "portrait": "Icons/Thumbnail_imagen/순록현자_Reindeersage.webp",
+    "intro": "숲 깊은 곳의 현자. 앞선 상대들의 기술을 모두 씁니다.",
+    "tip": "체력이 절반 아래로 떨어지면 격노합니다. 바닥에 마법진이 보이면 바로 벗어나세요."
+  }
 ]

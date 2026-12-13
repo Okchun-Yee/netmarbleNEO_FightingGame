@@ -1,16 +1,14 @@
-// 캐릭터로 상대 네 명과 차례로 싸운다. 타이틀과 메뉴 화면은 feature/ui에서 붙인다.
 import balance from './data/balance.json' with { type: 'json' };
-import fighterData from './data/fighters.json' with { type: 'json' };
-import opponentData from './data/opponents.json' with { type: 'json' };
+import fighters from './data/fighters.json' with { type: 'json' };
+import opponents from './data/opponents.json' with { type: 'json' };
+import players from './data/players.json' with { type: 'json' };
 import resourceList from './data/resources.json' with { type: 'json' };
 import rounds from './data/rounds.json' with { type: 'json' };
 import stages from './data/stages.json' with { type: 'json' };
 import { Keyboard } from './core/input.js';
 import { Loop } from './core/loop.js';
+import { Flow } from './flow.js';
 import { CpuPlayer } from './game/ai/cpu.js';
-import { Battle } from './game/battle.js';
-import { Campaign } from './game/campaign.js';
-import { Round } from './game/round.js';
 import { DUMMY_MODES, Training } from './game/training.js';
 import { DebugView } from './render/debugView.js';
 import { MatchView } from './render/matchView.js';
@@ -20,114 +18,127 @@ import { StageView } from './render/stage.js';
 import { loadSheets, VfxView } from './render/vfx.js';
 import { Cutin } from './ui/cutin.js';
 import { Hud } from './ui/hud.js';
+import { Menu } from './ui/menu.js';
+import { PauseScreen } from './ui/pause.js';
+import { Screens } from './ui/screens.js';
 
-// 디버그 중에 T 키로 돌려 가며 고르는 상대. 캠페인 상대 다음에 허수아비가 나온다.
-const DUMMIES = Object.keys(DUMMY_MODES).map((mode) => ({
-  data: { ...fighterData.swordsman, name: '허수아비' },
-  stage: 'evermore',
-  tint: 0x8a8f9c,
-  create: () => new Training(mode),
-}));
-const OPPONENTS = [
-  ...rounds.map(({ opponent: id, stage }) => ({
-    data: fighterData[opponentData[id].fighter],
-    stage,
-    create: () => new CpuPlayer(opponentData[id]),
-  })),
-  ...DUMMIES,
-];
+const loading = document.querySelector('#loading');
 
-const sheetNames = resourceList
-  .filter((path) => path.startsWith('VFX/') && path.endsWith('.png'))
-  .map((path) => path.slice('VFX/'.length, -'.png'.length));
+// 모델과 이미지를 모두 읽는 동안 진행률을 보여 준다.
+async function loadAll() {
+  const models = new Map();
+  const images = new Map();
+  const tasks = resourceList.flatMap((path) => {
+    if (path.endsWith('.glb')) return [loadModel(path).then((model) => models.set(path, model))];
+    if (path.endsWith('.webp')) return [loadImage(path).then((image) => images.set(path, image))];
+    return [];
+  });
+  const sheetNames = resourceList
+    .filter((path) => path.startsWith('VFX/') && path.endsWith('.png'))
+    .map((path) => path.slice('VFX/'.length, -'.png'.length));
+  const sheets = loadSheets(sheetNames);
+  tasks.push(sheets);
 
-const models = new Map();
-const portraits = {};
-const [sheets] = await Promise.all([
-  loadSheets(sheetNames),
-  ...resourceList
-    .filter((path) => path.endsWith('.glb'))
-    .map(async (path) => models.set(path, await loadModel(path))),
-  ...Object.values(fighterData).map(async ({ name, moves }) => {
-    if (moves.special?.cutin) portraits[name] = await loadImage(moves.special.cutin);
-  }),
-]);
-
-const keyboard = new Keyboard();
-const scene = new SceneView();
-const matchView = new MatchView(
-  {
-    scene,
-    stage: new StageView(scene.scene, stages, models),
-    vfx: new VfxView(scene.scene, sheets),
-    hud: new Hud(),
-    cutin: new Cutin(portraits),
-  },
-  models,
-);
-const debugView = new DebugView(scene.scene);
-
-let campaign = new Campaign(rounds, 'swordsman');
-let opponentIndex = 0;
-let round;
-let opponent;
-
-function startRound() {
-  const { data, stage, tint, create } = OPPONENTS[opponentIndex];
-  opponent = create();
-  round = new Round(new Battle(fighterData[campaign.playerId], data), [keyboard, opponent]);
-  matchView.start(round, stage, { tint });
-}
-
-function startCampaign(playerId) {
-  campaign = new Campaign(rounds, playerId);
-  opponentIndex = 0;
-  startRound();
-}
-
-function finishRound() {
-  campaign.finishRound(round.winner === 0);
-  if (campaign.status === 'playing') {
-    opponentIndex = campaign.index;
-    startRound();
-  } else {
-    startCampaign(campaign.playerId);
+  let finished = 0;
+  for (const task of tasks) {
+    task.then(() => loading.style.setProperty('--done', `${(++finished / tasks.length) * 100}%`), () => {});
   }
+  await Promise.all(tasks);
+  return { models, images, sheets: await sheets };
 }
 
-const loop = new Loop(
-  () => {
-    round.step();
-    matchView.observe();
-    if (round.phase === 'done') finishRound();
-  },
-  (alpha, dt) => {
-    debugView.update(round, opponent.label, loop.paused);
-    matchView.render(alpha, dt);
-  },
-);
+function start({ models, images, sheets }) {
+  const portraits = {};
+  for (const { name, moves } of Object.values(fighters)) {
+    if (moves.special?.cutin) portraits[name] = images.get(moves.special.cutin).cloneNode();
+  }
 
-// F2로 디버그 표시를 켠 동안에만 동작하는 키
-const debugKeys = {
-  Digit1: () => startCampaign('swordsman'),
-  Digit2: () => startCampaign('witch'),
-  KeyT: () => {
-    opponentIndex = (opponentIndex + 1) % OPPONENTS.length;
-    startRound();
-  },
-  KeyG: () => round.battle.fighters[0].addGauge(balance.gaugeMax),
-  KeyK: () => (round.battle.fighters[1].health = 1),
-  KeyR: () => startRound(),
-  KeyP: () => (loop.paused = !loop.paused),
-  Period: () => loop.paused && loop.stepOnce(),
-};
+  const scene = new SceneView();
+  const hud = new Hud();
+  const matchView = new MatchView(
+    {
+      scene,
+      stage: new StageView(scene.scene, stages, models),
+      vfx: new VfxView(scene.scene, sheets),
+      hud,
+      cutin: new Cutin(portraits),
+    },
+    models,
+  );
+  const menu = new Menu();
+  const flow = new Flow(
+    { fighters, opponents, players, rounds, stages },
+    {
+      matchView,
+      hud,
+      menu,
+      screens: new Screens(menu, images, fighters, players),
+      pauseScreen: new PauseScreen(menu, fighters, players),
+    },
+    new Keyboard(),
+  );
+  const debugView = new DebugView(scene.scene);
+  const loop = new Loop(
+    () => flow.step(),
+    (alpha, dt) => {
+      debugView.update(flow.round, loop.paused);
+      flow.render(alpha, dt);
+    },
+  );
+  setupDebugKeys(flow, loop, debugView);
 
-addEventListener('keydown', (event) => {
-  if (event.ctrlKey || event.metaKey || event.altKey) return;
-  if (event.repeat && event.code !== 'Period') return;
-  if (event.code === 'F2') debugView.toggle();
-  else if (debugView.visible) debugKeys[event.code]?.();
-});
+  flow.showTitle();
+  loop.start();
+}
 
-startRound();
-loop.start();
+// F2로 디버그 표시를 켠 동안에만 동작하는 키. T로 상대와 허수아비를 돌려 가며 고른다.
+function setupDebugKeys(flow, loop, debugView) {
+  const matchups = [
+    ...rounds.map(({ opponent, stage }) => ({
+      opponent: fighters[opponent],
+      stage,
+      create: () => new CpuPlayer(opponents[opponent]),
+    })),
+    ...Object.keys(DUMMY_MODES).map((mode) => ({
+      opponent: { ...fighters.swordsman, name: '허수아비' },
+      stage: 'evermore',
+      tint: 0x8a8f9c,
+      create: () => new Training(mode),
+    })),
+  ];
+  let playerId = 'swordsman';
+  let index = 0;
+
+  const restart = () => {
+    flow.startCampaign(playerId);
+    flow.campaign.index = Math.min(index, rounds.length - 1);
+    const { create, ...matchup } = matchups[index];
+    flow.prepare({ ...matchup, controller: create() });
+    flow.fight();
+  };
+  const keys = {
+    Digit1: () => ((playerId = 'swordsman'), restart()),
+    Digit2: () => ((playerId = 'witch'), restart()),
+    KeyT: () => ((index = (index + 1) % matchups.length), restart()),
+    KeyR: restart,
+    KeyG: () => flow.round.battle.fighters[0].addGauge(balance.gaugeMax),
+    KeyK: () => (flow.round.battle.fighters[1].health = 1),
+    KeyP: () => (loop.paused = !loop.paused),
+    Period: () => loop.paused && loop.stepOnce(),
+  };
+  addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.repeat && event.code !== 'Period') return;
+    if (event.code === 'F2') debugView.toggle();
+    else if (debugView.visible) keys[event.code]?.();
+  });
+}
+
+try {
+  start(await loadAll());
+  loading.remove();
+} catch (error) {
+  loading.classList.add('failed');
+  loading.querySelector('p').textContent = `게임을 불러오지 못했습니다. ${error.message}`;
+  throw error;
+}

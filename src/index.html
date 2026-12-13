@@ -3,26 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NetmarbleNEO</title>
+  <title>Project-F</title>
   <link rel="icon" href="data:,">
   <style>
-    html, body { height: 100%; margin: 0; overflow: hidden; background: #1b2130; }
-    body { color: #fff; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+    /* 1rem은 1280×720 화면에서 16px이고, 창 크기에 맞춰 함께 커지고 작아진다. */
+    html { font-size: min(1.25vw, 2.222vh); --ink: #101729; --panel: #18223ae8; --line: #3d4f7c; --gold: #f5b82e; --paper: #f6f1e4; --sky: #58b0ff; --red: #e8505b; }
+    html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ink); }
+    body { color: var(--paper); font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; word-break: keep-all; }
+    [hidden] { display: none !important; }
     canvas { display: block; }
-    #hud { position: fixed; top: 20px; left: 4%; right: 4%; display: flex; gap: 8%; pointer-events: none; }
-    #hud > div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
-    #hud > div:last-child { align-items: flex-end; }
-    #hud span { margin-bottom: 4px; font-weight: bold; text-shadow: 0 1px 2px #000; }
-    #hud div div { display: flex; box-sizing: border-box; border: 2px solid #fff; background: #3b1f27; }
-    #hud > div:first-child div { justify-content: flex-end; }
-    #hud .health { width: 100%; height: 22px; }
-    #hud .gauge { width: 60%; height: 12px; margin-top: 4px; border-width: 1px; background: #1c2440; }
-    #hud i { background: #f0b429; transition: width 0.12s; }
-    #hud .gauge i { background: #4fa8ff; }
-    #hud .gauge.full { box-shadow: 0 0 10px #8fd0ff; }
+    h1, h2, h3, p, ul, dl, dd, figure { margin: 0; padding: 0; }
+
+    #loading { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; gap: 1rem; text-align: center; background: var(--ink); }
+    #loading h1 { font-size: 3rem; letter-spacing: 0.12em; }
+    #loading div { width: 20rem; height: 0.5rem; background: #2a3658; }
+    #loading div::after { content: ""; display: block; width: var(--done, 0%); height: 100%; background: var(--gold); transition: width 0.2s; }
+    #loading.failed div { display: none; }
+
+    /* 대전 중 표시 */
+    #hud { position: fixed; top: 1.25rem; left: 4%; right: 4%; display: flex; gap: 1.5rem; pointer-events: none; }
+    #hud .side { flex: 1; display: flex; flex-direction: column; align-items: flex-start; }
+    #hud .side:last-child { align-items: flex-end; }
+    #hud .name { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.3rem; font-size: 1.2rem; font-weight: bold; text-shadow: 0 1px 3px #000; }
+    #hud .side:last-child .name { flex-direction: row-reverse; }
+    #hud .wins { display: flex; gap: 0.35rem; }
+    #hud em { width: 0.8rem; height: 0.8rem; border: 2px solid #fff; box-sizing: border-box; background: #0008; transform: rotate(45deg) scale(0.85); }
+    #hud em.won { background: var(--gold); box-shadow: 0 0 0.5rem var(--gold); }
+    #hud .health, #hud .gauge { display: flex; box-sizing: border-box; border: 2px solid #fff; background: #3b1f27; }
+    #hud .side:first-child .health, #hud .side:first-child .gauge { justify-content: flex-end; }
+    #hud .health { width: 100%; height: 1.4rem; }
+    #hud .gauge { width: 60%; height: 0.75rem; margin-top: 0.25rem; border-width: 1px; background: #1c2440; }
+    #hud i { background: var(--gold); transition: width 0.12s; }
+    #hud .gauge i { background: var(--sky); }
+    #hud .gauge.full { box-shadow: 0 0 0.7rem #8fd0ff; }
     #hud .gauge.full i { background: #bfe6ff; }
-    #hud b { margin-top: 10px; font-size: 26px; text-shadow: 0 2px 4px #000; transition: opacity 0.15s; }
-    #message { position: fixed; inset: 0; display: grid; place-items: center; font-size: 84px; font-weight: bold; text-shadow: 0 4px 12px #000; pointer-events: none; }
+    #hud .side > b { margin-top: 0.6rem; font-size: 1.6rem; text-shadow: 0 2px 4px #000; transition: opacity 0.15s; }
+    #hud .timer { width: 4.5rem; margin-top: 0.4rem; text-align: center; font-size: 3rem; line-height: 1; font-weight: bold; font-variant-numeric: tabular-nums; text-shadow: 0 2px 6px #000; }
+    #hud .timer.hurry { color: #ff7b7b; }
+    #message { position: fixed; inset: 19vh 0 auto; text-align: center; line-height: 1; font-size: 5.25rem; font-weight: bold; text-shadow: 0 4px 12px #000; pointer-events: none; }
+
     #cutin { position: fixed; inset: 0; display: none; place-items: center; overflow: hidden; background: #060912b0; pointer-events: none; }
     #cutin.show { display: grid; }
     #cutin div { position: relative; width: 120%; height: 44%; overflow: hidden; transform: rotate(-4deg); background: linear-gradient(90deg, #14264f, #3f74c9 45%, #14264f); border-block: 6px solid #fff; animation: cutin-band 0.14s ease-out; }
@@ -31,10 +50,81 @@
     #cutin.right img { right: 22%; --from: 60vw; }
     @keyframes cutin-band { from { height: 0; } }
     @keyframes cutin-slide { from { translate: var(--from) 0; } }
+
+    /* 대전 밖의 화면 */
+    #screen { position: fixed; inset: 0; box-sizing: border-box; padding: 2.5rem 4rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6rem; background: #0b1020d9; animation: fade 0.2s; }
+    @keyframes fade { from { opacity: 0; } }
+    #screen .heading { font-size: 2.4rem; }
+    #screen .heading small { margin-left: 0.8rem; font-size: 1.1rem; font-weight: normal; color: #b9c4e0; }
+    #screen p { line-height: 1.6; font-size: 1.1rem; }
+    #screen button { font: inherit; color: inherit; cursor: pointer; }
+    #screen nav { display: flex; flex-direction: column; gap: 0.6rem; }
+    #screen nav button { min-width: 16rem; padding: 0.7rem 1.5rem; border: 2px solid var(--line); background: var(--panel); font-size: 1.2rem; font-weight: bold; }
+    #screen nav button.on { border-color: var(--gold); background: var(--gold); color: var(--ink); }
+    #screen .tip { padding: 0.7rem 1.1rem; border: 1px solid var(--gold); background: #f5b82e1f; }
+    #screen .tip b { margin-right: 0.7rem; color: var(--gold); }
+
+    #screen.title { justify-content: space-between; padding-block: 4rem 3.5rem; background: linear-gradient(#0b1020e6, #0b102000 45%, #0b102000 62%, #0b1020d9); }
+    .title header { text-align: center; text-shadow: 0 3px 0 #0b1020, 0 6px 18px #000; }
+    .title h1 { font-size: 5.5rem; line-height: 1.1; letter-spacing: 0.06em; }
+    .title header p { font-size: 1.4rem !important; font-weight: bold; color: var(--gold); }
+
+    .select .cards { display: flex; gap: 2rem; }
+    .select .card { display: grid; grid-template: "img name" auto "img text" auto "img traits" 1fr / 13rem 14rem; gap: 0.5rem 1.2rem; padding: 1.2rem; text-align: left; border: 3px solid var(--line); background: var(--panel); opacity: 0.65; }
+    .select .card.on { border-color: var(--gold); opacity: 1; }
+    .card .portrait { grid-area: img; display: grid; place-items: end center; height: 19rem; }
+    .card img { grid-area: 1 / 1; max-width: 100%; max-height: 100%; }
+    .card.on img:first-child, .card:not(.on) img:last-child { visibility: hidden; }
+    .card h2 { font-size: 1.9rem; }
+    .card h2 small { margin-left: 0.6rem; font-size: 1rem; color: var(--gold); }
+    .card p { grid-area: text; }
+    .card dl { grid-area: traits; display: grid; grid-template-columns: auto 1fr; align-content: end; gap: 0.35rem 1rem; }
+    .card dt { color: #b9c4e0; }
+    .card dd { font-weight: bold; }
+    .select .hint { color: #b9c4e0; }
+
+    #screen.intro { background: #0b1020b8; }
+    .intro .versus { display: grid; grid-template-columns: 18rem auto 18rem; align-items: center; gap: 2rem; }
+    .intro .versus > b { font-size: 4rem; font-style: italic; color: var(--gold); text-shadow: 0 4px 0 #0008; }
+    .intro .versus .side { display: flex; flex-direction: column; align-items: center; gap: 0.6rem; }
+    .intro .versus img { height: 17rem; max-width: 100%; object-fit: contain; object-position: bottom; }
+    .intro .versus h3 { font-size: 1.6rem; }
+    .intro .brief { width: 46rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; }
+    .intro .stage { color: var(--sky); font-weight: bold; }
+
+    #screen.result { flex-direction: row; flex-wrap: wrap; align-content: center; column-gap: 3rem; }
+    .result > img { width: 20rem; height: 24rem; object-fit: contain; }
+    .result .text { width: 32rem; display: flex; flex-direction: column; align-items: flex-start; gap: 1.2rem; }
+    .result nav { width: 100%; align-items: center; }
+    .result.win .heading, .result.ending .heading { color: var(--gold); }
+    .result.lose .heading { color: #ff8d95; }
+    .result .next { display: flex; align-items: center; gap: 1rem; padding: 0.6rem 1.2rem; background: var(--panel); border: 1px solid var(--line); }
+    .result .next span { color: #b9c4e0; }
+    .result .next img { width: 5rem; height: 5rem; object-fit: contain; }
+    .result .beaten { display: flex; gap: 1rem; }
+    .result figure { width: 7rem; text-align: center; }
+    .result figure img { width: 100%; height: 7rem; object-fit: contain; }
+
+    #screen.moves-screen { background: #0b1020e8; }
+    .moves-screen .columns { display: flex; align-items: flex-start; gap: 1.5rem; }
+    .moves-screen section { width: 20.5rem; padding: 1.1rem 1.3rem; border: 1px solid var(--line); background: var(--panel); }
+    .moves-screen h3 { margin-bottom: 0.7rem; font-size: 1.25rem; color: var(--gold); }
+    .moves { list-style: none; }
+    .moves li { padding: 0.5rem 0; border-top: 1px solid #3d4f7c80; }
+    .moves li > span { display: block; font-size: 0.95rem; }
+    .moves .keys { display: flex; gap: 0.35rem; margin-bottom: 0.25rem; }
+    .moves kbd { min-width: 1.1rem; padding: 0.1rem 0.5rem; border: 1px solid #8fa0cc; border-bottom-width: 3px; background: #26345a; font: bold 0.95rem inherit; font-family: inherit; text-align: center; }
+    #screen .note { margin-top: 0.6rem; font-size: 0.85rem; color: #b9c4e0; }
+    .pause section { width: 32rem; }
+    .pause .moves li { display: grid; grid-template-columns: 9.5rem 1fr; align-items: center; }
+    .pause .moves .keys { margin: 0; }
+
     #debug { position: fixed; left: 4%; bottom: 12px; margin: 0; padding: 8px 12px; background: #000a; font: 13px/1.5 Consolas, monospace; pointer-events: none; }
+    @media (prefers-reduced-motion: reduce) { #screen { animation: none; } }
   </style>
 </head>
 <body>
+  <div id="loading"><h1>PROJECT-F</h1><p>불러오는 중입니다</p><div></div></div>
   <script type="module" src="./main.js"></script>
 </body>
 </html>
