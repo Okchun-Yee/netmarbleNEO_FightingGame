@@ -293,22 +293,22 @@
       },
       "bolt_finish": {
         "sheet": "witch_magic_bolt", "size": 1.5, "endFx": "witch_magic_burst", "endSize": 2.0,
-        "speed": 11, "range": 7, "box": { "w": 0.5, "h": 0.5 },
+        "speed": 11, "range": 4.15, "box": { "w": 0.5, "h": 0.5 },
         "damage": 80, "gauge": 10, "hitstun": 30, "blockstun": 14, "knockback": 9, "knockdown": true
       },
       "bolt_charged": {
         "sheet": "witch_magic_bolt", "size": 2.4, "endFx": "witch_magic_burst", "endSize": 2.6,
-        "speed": 10, "range": 8, "box": { "w": 0.9, "h": 0.9 },
+        "speed": 10, "range": 3.75, "box": { "w": 0.9, "h": 0.9 },
         "damage": 100, "gauge": 10, "hitstun": 36, "blockstun": 18, "knockback": 9, "knockdown": true
       },
       "fire_ball": {
         "sheet": "witch_fire_ball", "size": 1.5, "endFx": "witch_fire_burst", "endSize": 1.8,
-        "speed": 8, "range": 6, "box": { "w": 0.6, "h": 0.6 },
+        "speed": 8, "range": 4.1, "box": { "w": 0.6, "h": 0.6 },
         "damage": 65, "gauge": 15, "hitstun": 38, "blockstun": 14, "knockback": 5
       },
       "ice_shard": {
         "sheet": "witch_ice_shard", "size": 1.4, "endFx": "witch_ice_burst", "endSize": 2.2,
-        "speed": 11, "range": 6, "box": { "w": 0.7, "h": 0.5 },
+        "speed": 11, "range": 4.05, "box": { "w": 0.7, "h": 0.5 },
         "damage": 120, "gauge": 15, "hitstun": 36, "blockstun": 18, "knockback": 10, "knockdown": true
       },
       "meteor_small": {

@@ -5,7 +5,7 @@ import fighterData from '../src/data/fighters.json' with { type: 'json' };
 import resourceList from '../src/data/resources.json' with { type: 'json' };
 import { makeCommand } from '../src/core/input.js';
 import { Battle } from '../src/game/battle.js';
-import { moveLength } from '../src/game/moves.js';
+import { moveLength, startMove } from '../src/game/moves.js';
 import { matchCombo } from '../src/game/comboMatcher.js';
 
 const { swordsman, witch } = fighterData;
@@ -152,6 +152,23 @@ test('위치 강 유지는 얼음 두 개 길이(약 5m)까지 닿는다', () =>
     battle.step([makeCommand({ held: ['heavy'], pressed: ['heavy'] }), NONE]);
     for (let i = 0; i < 90; i++) battle.step([hold, NONE]);
     assert.equal(b.health < balance.health, expected, `${distance}m`);
+  }
+});
+
+test('위치의 직선 투사체는 모두 강 유지(얼음 두 개)와 같은 거리까지만 닿는다', () => {
+  const { x, w } = witch.moves.witch_charge_heavy.hitbox;
+  const reach = x + w / 2;
+  const straight = Object.entries(witch.moves).flatMap(([id, { spawns = [] }]) =>
+    spawns.filter((s) => !witch.projectiles[s.id].fall && !witch.projectiles[s.id].angle).map(() => id),
+  );
+  assert.deepEqual(straight.sort(), ['heavy', 'parry_throw', 'witch_charge_light', 'witch_lll']);
+  for (const move of straight) {
+    for (const [gap, expected] of [[-0.1, true], [0.1, false]]) {
+      const { battle, a, b } = setup(witch, reach + swordsman.hurtbox.w / 2 + gap);
+      startMove(a, move);
+      play(battle, {}, 120);
+      assert.equal(b.health < balance.health, expected, `${move} ${gap}`);
+    }
   }
 });
 
