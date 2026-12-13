@@ -12,8 +12,9 @@ const FREE = new Set(['idle', 'walk', 'block']);
 //   done   라운드 끝
 // controllers: 양쪽의 입력 { command(battle), reset() }. 키보드와 CPU가 같은 형태다.
 export class Round {
-  constructor(battle, controllers) {
+  constructor(battle, controllers, gamesToWin = balance.gamesToWin) {
     this.battle = battle;
+    this.gamesToWin = gamesToWin;
     this.controllers = controllers;
     this.wins = [0, 0];
     this.game = 0;
@@ -40,7 +41,7 @@ export class Round {
 
   // 라운드 승자. 아직 끝나지 않았으면 null
   get winner() {
-    const index = this.wins.indexOf(balance.gamesToWin);
+    const index = this.wins.indexOf(this.gamesToWin);
     return index < 0 ? null : index;
   }
 

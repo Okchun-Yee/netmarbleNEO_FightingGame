@@ -1,17 +1,24 @@
+import { loadSave, writeSave } from './core/save.js';
 import { Battle } from './game/battle.js';
 import { Campaign } from './game/campaign.js';
 import { CpuPlayer } from './game/ai/cpu.js';
 import { Round } from './game/round.js';
+import { Tutorial } from './game/tutorial.js';
+
+const DUMMY_TINT = 0x8a8f9c;
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-// 타이틀 → 캐릭터 선택 → (상대 소개 → 대전 → 결과) × 4 → 엔딩 또는 게임 오버 → 타이틀
+// 타이틀 → 튜토리얼(첫 실행) → 캐릭터 선택 → (상대 소개 → 대전 → 결과) × 4 → 엔딩 또는 게임 오버 → 타이틀
 //   demo   타이틀 뒤에서 CPU끼리 싸우는 화면
 //   wait   대전 밖의 화면을 보는 중 (로직은 멈춘다)
-//   fight  대전 중
+//   fight  대전 중 (튜토리얼 포함)
 //   paused 일시정지
 export class Flow {
-  // data: { fighters, opponents, players, rounds, stages }, view: { matchView, hud, menu, screens, pauseScreen }
+  losses = {}; // 상대별로 연속해서 진 횟수. 많이 질수록 공략을 더 자세히 알려 준다.
+
+  // data: { fighters, opponents, players, rounds, stages, tutorial }
+  // view: { matchView, hud, menu, screens, pauseScreen, tutorialPanel }
   constructor(data, view, keyboard) {
     Object.assign(this, view);
     this.data = data;
@@ -19,7 +26,9 @@ export class Flow {
     addEventListener('keydown', (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (this.menu.isOpen) this.menu.onKey(event);
-      else if (event.code === 'Escape' && !event.repeat) this.pause();
+      else if (event.repeat) return;
+      else if (event.code === 'Escape') this.pause();
+      else if (event.code === 'Enter' && this.mode === 'fight') this.tutorial?.next();
     });
     addEventListener('blur', () => this.pause());
   }
@@ -28,8 +37,9 @@ export class Flow {
     if (this.mode !== 'demo') this.#startDemo();
     this.screens.title({
       index,
-      start: () => this.#select(),
-      moves: () => this.screens.moves({ back: () => this.showTitle(1) }),
+      start: () => (loadSave().tutorial ? this.#select() : this.startTutorial()),
+      tutorial: () => this.startTutorial(),
+      moves: () => this.screens.moves({ back: () => this.showTitle(2) }),
     });
   }
 
@@ -54,6 +64,24 @@ export class Flow {
     });
   }
 
+  // 실제 전투 로직 위에서 단계별로 연습한다. 끝내거나 건너뛰면 다음부터는 자동으로 시작하지 않는다.
+  startTutorial() {
+    const { fighters, tutorial } = this.data;
+    const dummy = { ...fighters[tutorial.player], name: '허수아비' };
+    const steps = new Tutorial(tutorial, { player: fighters[tutorial.player], dummy }, this.keyboard);
+    this.#show(steps, tutorial.stage, DUMMY_TINT);
+    this.tutorial = steps;
+    this.fight();
+  }
+
+  #finishTutorial() {
+    writeSave({ tutorial: true });
+    this.mode = 'wait';
+    this.hud.visible = false;
+    this.tutorialPanel.hide();
+    this.screens.tutorialDone({ next: () => this.#select(), title: () => this.showTitle() });
+  }
+
   startCampaign(playerId) {
     this.campaign = new Campaign(this.data.rounds, playerId);
     this.#introduce();
@@ -69,9 +97,14 @@ export class Flow {
     });
     this.screens.intro({
       campaign: this.campaign,
+      tip: this.#tip(current),
       stage: this.data.stages[current.stage],
       start: () => this.fight(),
     });
+  }
+
+  #tip({ opponent, tips }) {
+    return tips[Math.min(this.losses[opponent] ?? 0, tips.length - 1)];
   }
 
   prepare({ opponent, stage, controller, tint }) {
@@ -81,9 +114,15 @@ export class Flow {
   }
 
   #setRound({ player, opponent, stage, tint, controllers }) {
-    this.round = new Round(new Battle(player, opponent), controllers);
-    this.matchView.start(this.round, stage, { tint });
+    this.#show(new Round(new Battle(player, opponent), controllers), stage, tint);
+  }
+
+  #show(round, stage, tint) {
+    this.round = round;
+    this.tutorial = null;
+    this.matchView.start(round, stage, { tint });
     this.hud.visible = false;
+    this.tutorialPanel.hide();
   }
 
   fight() {
@@ -96,20 +135,33 @@ export class Flow {
   pause() {
     if (this.mode !== 'fight') return;
     this.mode = 'paused';
-    this.pauseScreen.open(this.campaign.playerId, {
-      resume: () => this.fight(),
-      title: () => this.showTitle(),
-    });
+    this.tutorialPanel.hide();
+    const resume = () => this.fight();
+    const title = () => this.showTitle();
+    if (this.tutorial) {
+      this.pauseScreen.open(this.data.tutorial.player, { resume, skip: () => this.#finishTutorial(), title });
+    } else {
+      this.pauseScreen.open(this.campaign.playerId, { resume, title });
+    }
   }
 
   step() {
     if (this.mode !== 'fight' && this.mode !== 'demo') return;
+    if (this.tutorial) return this.#stepTutorial();
     this.round.step();
     this.matchView.observe();
     if (this.mode === 'fight' && this.round.phase === 'fight') this.campaign.frames++;
     if (this.round.phase !== 'done') return;
     if (this.mode === 'demo') this.#startDemo();
     else this.#finishRound();
+  }
+
+  // 마지막 실전 단계에서는 화면에 보이는 대전이 진짜 라운드로 바뀐다.
+  #stepTutorial() {
+    this.tutorial.step();
+    this.round = this.matchView.round = this.tutorial.round;
+    this.matchView.observe();
+    if (this.tutorial.finished) this.#finishTutorial();
   }
 
   #finishRound() {
@@ -119,13 +171,16 @@ export class Flow {
     const title = () => this.showTitle();
     this.mode = 'wait';
     this.hud.visible = false;
-    campaign.finishRound(round.winner === 0);
-    if (campaign.status === 'over') this.screens.gameOver({ campaign, wins, title });
+    const won = round.winner === 0;
+    this.losses[beaten.opponent] = won ? 0 : (this.losses[beaten.opponent] ?? 0) + 1;
+    campaign.finishRound(won);
+    if (campaign.status === 'over') this.screens.gameOver({ campaign, wins, tip: this.#tip(beaten), title });
     else if (campaign.status === 'cleared') this.screens.ending({ campaign, title });
     else this.screens.result({ campaign, beaten, wins, next: () => this.#introduce() });
   }
 
   render(alpha, dt) {
+    if (this.tutorial && this.mode === 'fight') this.tutorialPanel.update(this.tutorial);
     const moving = this.mode === 'fight' || this.mode === 'demo';
     this.matchView.render(moving ? alpha : 1, this.mode === 'paused' ? 0 : dt);
   }

@@ -5,12 +5,14 @@ import players from './data/players.json' with { type: 'json' };
 import resourceList from './data/resources.json' with { type: 'json' };
 import rounds from './data/rounds.json' with { type: 'json' };
 import stages from './data/stages.json' with { type: 'json' };
+import tutorial from './data/tutorial.json' with { type: 'json' };
 import { Keyboard } from './core/input.js';
 import { Loop } from './core/loop.js';
 import { Flow } from './flow.js';
 import { CpuPlayer } from './game/ai/cpu.js';
 import { DUMMY_MODES, Training } from './game/training.js';
 import { DebugView } from './render/debugView.js';
+import { MarkerView } from './render/marker.js';
 import { MatchView } from './render/matchView.js';
 import { loadImage, loadModel } from './render/resources.js';
 import { SceneView } from './render/scene.js';
@@ -21,6 +23,7 @@ import { Hud } from './ui/hud.js';
 import { Menu } from './ui/menu.js';
 import { PauseScreen } from './ui/pause.js';
 import { Screens } from './ui/screens.js';
+import { TutorialPanel } from './ui/tutorialPanel.js';
 
 const loading = document.querySelector('#loading');
 
@@ -62,18 +65,20 @@ function start({ models, images, sheets }) {
       vfx: new VfxView(scene.scene, sheets),
       hud,
       cutin: new Cutin(portraits),
+      marker: new MarkerView(scene.scene),
     },
     models,
   );
   const menu = new Menu();
   const flow = new Flow(
-    { fighters, opponents, players, rounds, stages },
+    { fighters, opponents, players, rounds, stages, tutorial },
     {
       matchView,
       hud,
       menu,
       screens: new Screens(menu, images, fighters, players),
       pauseScreen: new PauseScreen(menu, fighters, players),
+      tutorialPanel: new TutorialPanel(),
     },
     new Keyboard(),
   );

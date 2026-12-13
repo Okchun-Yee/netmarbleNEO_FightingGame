@@ -30,11 +30,11 @@ export class Screens {
     this.menu.open({ name, items, content: [...content, h('nav', items.map(({ node }) => node))], ...options });
   }
 
-  title({ start, moves, index }) {
+  title({ start, tutorial, moves, index }) {
     this.#open(
       'title',
       [h('header', h('h1', 'PROJECT-F'), h('p', '읽고, 막고, 빈틈에 꽂아라'))],
-      [['게임 시작', start], ['조작과 콤보', moves]],
+      [['게임 시작', start], ['튜토리얼', tutorial], ['조작과 콤보', moves]],
       { index },
     );
   }
@@ -42,6 +42,15 @@ export class Screens {
   moves({ back }) {
     const lists = Object.entries(this.players).map(([id, player]) => comboList(this.fighters[id], player));
     this.#open('moves-screen', [h('div.columns', basicList(), lists)], [['돌아가기', back]], { back });
+  }
+
+  tutorialDone({ next, title }) {
+    this.#open(
+      'done',
+      [h('h2.heading', '튜토리얼을 마쳤습니다'), h('p', '콤보 목록은 대전 중에 Esc를 누르면 다시 볼 수 있습니다.')],
+      [['캐릭터 고르기', next], ['타이틀로', title]],
+      { guard: true },
+    );
   }
 
   select({ choose, back }) {
@@ -71,7 +80,7 @@ export class Screens {
   }
 
   // 라운드 시작 전 상대 소개와 공략 팁
-  intro({ campaign, stage, start }) {
+  intro({ campaign, stage, tip, start }) {
     const { playerId, current, number, rounds } = campaign;
     const foe = this.fighters[current.opponent];
     this.#open(
@@ -84,7 +93,7 @@ export class Screens {
           h('b', 'VS'),
           h('div.side', this.#picture(current.portrait), h('h3', foe.name)),
         ),
-        h('div.brief', h('p.stage', stage.name), h('p', current.intro), h('p.tip', h('b', '공략'), current.tip)),
+        h('div.brief', h('p.stage', stage.name), h('p', current.intro), h('p.tip', h('b', '공략'), tip)),
       ],
       [['대전 시작', start]],
       { guard: true },
@@ -108,7 +117,7 @@ export class Screens {
     );
   }
 
-  gameOver({ campaign, wins, title }) {
+  gameOver({ campaign, wins, tip, title }) {
     const { current, number, playerId } = campaign;
     this.#open(
       'result lose',
@@ -118,7 +127,7 @@ export class Screens {
           'div.text',
           h('h2.heading', '게임 오버'),
           h('p', `라운드 ${number}에서 ${this.fighters[current.opponent].name}에게 ${wins[0]} 대 ${wins[1]}로 졌습니다.`),
-          h('p.tip', h('b', '공략'), current.tip),
+          h('p.tip', h('b', '공략'), tip),
         ),
       ],
       [['타이틀로', title]],

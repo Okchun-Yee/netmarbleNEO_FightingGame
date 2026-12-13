@@ -1,0 +1,63 @@
+{
+  "player": "swordsman",
+  "stage": "evermore",
+  "steps": [
+    {
+      "id": "move",
+      "title": "이동과 점프",
+      "text": "표시된 곳까지 걸어간 다음 점프해 보세요.",
+      "keys": [["←", "→"], ["↑"]],
+      "goals": [{ "id": "reach", "label": "표시 지점 도착", "count": 1 }, { "id": "jump", "label": "점프", "count": 1 }],
+      "start": [-3, 4.5],
+      "marker": 1
+    },
+    {
+      "id": "attack",
+      "title": "약공격과 강공격",
+      "text": "Z는 빠르고 약합니다. X는 느리지만 강합니다. 가까이 가서 맞혀 보세요.",
+      "keys": [["Z"], ["X"]],
+      "goals": [{ "id": "light", "label": "약공격 적중", "count": 3 }, { "id": "heavy", "label": "강공격 적중", "count": 3 }],
+      "start": [-1.2, 1.2]
+    },
+    {
+      "id": "guard",
+      "title": "막기와 패링",
+      "text": "C를 누르고 있으면 막습니다. 막대가 노란 구간일 때 C를 새로 누르면 패링입니다.",
+      "keys": [["C"]],
+      "goals": [{ "id": "block", "label": "막기", "count": 3 }, { "id": "parry", "label": "패링", "count": 1 }],
+      "start": [-0.6, 0.6]
+    },
+    {
+      "id": "combo",
+      "title": "콤보",
+      "text": "같은 공격을 세 번 이어서 맞히세요. 앞의 공격이 맞아야 다음으로 이어집니다.",
+      "combos": ["sword_lll", "sword_hhh"],
+      "goals": [{ "id": "combo", "label": "콤보 완성", "count": 1 }],
+      "start": [-0.7, 0.7]
+    },
+    {
+      "id": "special",
+      "title": "특수공격",
+      "text": "공격을 맞히면 파란 게이지가 찹니다. 지금은 가득 채워 두었으니 V를 눌러 보세요.",
+      "keys": [["V"]],
+      "goals": [{ "id": "special", "label": "특수공격 적중", "count": 1 }],
+      "start": [-1, 1]
+    },
+    {
+      "id": "spar",
+      "title": "실전",
+      "text": "허수아비가 움직입니다. 막고, 빈틈에 콤보를 넣어 보세요. 져도 넘어갑니다.",
+      "goals": [{ "id": "win", "label": "승리", "count": 1 }]
+    }
+  ],
+  "guardDrill": { "attack": "heavy", "interval": 100, "distance": 1.2 },
+  "sparring": {
+    "reactionFrames": 40,
+    "preferredDistance": [0.9, 1.6],
+    "attackInterval": [90, 150],
+    "threat": { "guard": 15, "ignore": 85 },
+    "counter": { "ignore": 100 },
+    "punish": { "light": 40, "wait": 60 },
+    "neutral": { "light": 65, "heavy": 15, "wait": 20 }
+  }
+}

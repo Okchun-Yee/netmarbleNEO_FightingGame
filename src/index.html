@@ -42,6 +42,27 @@
     #hud .timer.hurry { color: #ff7b7b; }
     #message { position: fixed; inset: 19vh 0 auto; text-align: center; line-height: 1; font-size: 5.25rem; font-weight: bold; text-shadow: 0 4px 12px #000; pointer-events: none; }
 
+    /* 튜토리얼 안내 */
+    #tutorial { position: fixed; left: 50%; top: 5.6rem; width: 46rem; box-sizing: border-box; padding: 0.9rem 1.4rem; transform: translateX(-50%); border: 1px solid var(--line); background: var(--panel); pointer-events: none; }
+    body:has(#tutorial:not([hidden])) #message { top: 44vh; }
+    #tutorial header { display: flex; align-items: baseline; gap: 0.8rem; }
+    #tutorial header span { color: #b9c4e0; font-size: 0.95rem; }
+    #tutorial h2 { font-size: 1.4rem; color: var(--gold); }
+    #tutorial p { margin: 0.3rem 0 0.7rem; font-size: 1.1rem; line-height: 1.5; }
+    #tutorial .row { display: flex; align-items: center; gap: 1.2rem; }
+    #tutorial .keys { display: flex; gap: 0.35rem; }
+    #tutorial .combo kbd { padding: 0.35rem 1rem; font-size: 1.2rem; }
+    #tutorial kbd.lit { border-color: var(--gold); background: var(--gold); color: var(--ink); }
+    #tutorial ul { display: flex; gap: 1.2rem; margin-left: auto; list-style: none; font-size: 1.1rem; }
+    #tutorial li b { margin-left: 0.5rem; font-variant-numeric: tabular-nums; }
+    #tutorial li.done { color: var(--gold); }
+    #tutorial .timing { position: relative; height: 1rem; margin-bottom: 0.8rem; border: 1px solid #8fa0cc; background: #1c2440; }
+    #tutorial .timing em { position: absolute; inset: 0 0 0 auto; width: var(--zone); background: var(--gold); opacity: 0.55; }
+    #tutorial .timing.now em { opacity: 1; }
+    #tutorial .timing i { position: absolute; top: -0.25rem; bottom: -0.25rem; width: 0.3rem; margin-left: -0.15rem; background: #fff; }
+    #tutorial footer { display: flex; gap: 1.4rem; margin-top: 0.7rem; padding-top: 0.5rem; border-top: 1px solid #3d4f7c80; font-size: 0.9rem; color: #b9c4e0; }
+    #tutorial footer kbd { margin-right: 0.4rem; font-size: 0.8rem; }
+
     #cutin { position: fixed; inset: 0; display: none; place-items: center; overflow: hidden; background: #060912b0; pointer-events: none; }
     #cutin.show { display: grid; }
     #cutin div { position: relative; width: 120%; height: 44%; overflow: hidden; transform: rotate(-4deg); background: linear-gradient(90deg, #14264f, #3f74c9 45%, #14264f); border-block: 6px solid #fff; animation: cutin-band 0.14s ease-out; }
@@ -113,7 +134,7 @@
     .moves li { padding: 0.5rem 0; border-top: 1px solid #3d4f7c80; }
     .moves li > span { display: block; font-size: 0.95rem; }
     .moves .keys { display: flex; gap: 0.35rem; margin-bottom: 0.25rem; }
-    .moves kbd { min-width: 1.1rem; padding: 0.1rem 0.5rem; border: 1px solid #8fa0cc; border-bottom-width: 3px; background: #26345a; font: bold 0.95rem inherit; font-family: inherit; text-align: center; }
+    kbd { min-width: 1.1rem; padding: 0.1rem 0.5rem; border: 1px solid #8fa0cc; border-bottom-width: 3px; background: #26345a; font: bold 0.95rem inherit; font-family: inherit; text-align: center; }
     #screen .note { margin-top: 0.6rem; font-size: 0.85rem; color: #b9c4e0; }
     .pause section { width: 32rem; }
     .pause .moves li { display: grid; grid-template-columns: 9.5rem 1fr; align-items: center; }

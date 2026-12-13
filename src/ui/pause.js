@@ -9,10 +9,12 @@ export class PauseScreen {
     this.players = players;
   }
 
-  open(playerId, { resume, title }) {
+  // skip: 튜토리얼에서만 있다.
+  open(playerId, { resume, skip, title }) {
     const items = [
       { node: h('button', '계속하기'), run: resume },
-      { node: h('button', '포기하고 타이틀로'), run: title },
+      ...(skip ? [{ node: h('button', '튜토리얼 끝내기'), run: skip }] : []),
+      { node: h('button', skip ? '타이틀로' : '포기하고 타이틀로'), run: title },
     ];
     this.menu.open({
       name: 'moves-screen pause',
