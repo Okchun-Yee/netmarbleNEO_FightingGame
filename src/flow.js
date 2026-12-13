@@ -11,6 +11,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
 // 타이틀 → 튜토리얼(첫 실행) → 캐릭터 선택 → (상대 소개 → 대전 → 결과) × 4 → 엔딩 → 타이틀
 // 지면 게임 오버이고, 그 라운드에 다시 도전하거나 타이틀로 간다.
+// 엔딩을 보면 도전 모드가 열린다: 타이틀 → 캐릭터 선택 → 천사씨 소개 → 대전 → 클리어 또는 게임 오버
 //   demo   타이틀 뒤에서 CPU끼리 싸우는 화면
 //   wait   대전 밖의 화면을 보는 중 (로직은 멈춘다)
 //   fight  대전 중 (튜토리얼 포함)
@@ -18,7 +19,7 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 export class Flow {
   losses = {}; // 상대별로 연속해서 진 횟수. 많이 질수록 공략을 더 자세히 알려 준다.
 
-  // data: { fighters, opponents, players, rounds, stages, tutorial }
+  // data: { fighters, opponents, players, rounds, challenge, stages, tutorial }
   // view: { matchView, hud, menu, screens, pauseScreen, tutorialPanel, speech }
   constructor(data, view, keyboard) {
     Object.assign(this, view);
@@ -36,11 +37,14 @@ export class Flow {
 
   showTitle(index = 0) {
     if (this.mode !== 'demo') this.#startDemo();
+    const { challengeUnlocked = false, challengeRecords = {} } = loadSave();
     this.screens.title({
       index,
+      records: challengeRecords,
+      challenge: challengeUnlocked ? () => this.#select({ challenge: true }) : null,
       start: () => (loadSave().tutorial ? this.#select() : this.startTutorial()),
       tutorial: () => this.startTutorial(),
-      moves: () => this.screens.moves({ back: () => this.showTitle(2) }),
+      moves: () => this.screens.moves({ back: () => this.showTitle(3) }),
     });
   }
 
@@ -58,10 +62,11 @@ export class Flow {
     this.mode = 'demo';
   }
 
-  #select() {
+  #select({ challenge = false } = {}) {
     this.screens.select({
-      choose: (id) => this.startCampaign(id),
-      back: () => this.showTitle(),
+      challenge,
+      choose: (id) => (challenge ? this.startChallenge(id) : this.startCampaign(id)),
+      back: () => this.showTitle(challenge ? 1 : 0),
     });
   }
 
@@ -85,6 +90,11 @@ export class Flow {
 
   startCampaign(playerId) {
     this.campaign = new Campaign(this.data.rounds, playerId);
+    this.#introduce();
+  }
+
+  startChallenge(playerId) {
+    this.campaign = new Campaign([this.data.challenge], playerId, { challenge: true });
     this.#introduce();
   }
 
@@ -180,8 +190,35 @@ export class Flow {
       this.#introduce();
     };
     if (campaign.status === 'over') this.screens.gameOver({ campaign, wins, tip: this.#tip(beaten), retry, title });
-    else if (campaign.status === 'cleared') this.screens.ending({ campaign, title });
+    else if (campaign.challenge) this.#clearChallenge();
+    else if (campaign.status === 'cleared') this.screens.ending({ campaign, title: this.#unlockChallenge() ?? title });
     else this.screens.result({ campaign, beaten, wins, next: () => this.#introduce() });
+  }
+
+  // 처음 깼으면 도전 모드를 열고, 엔딩 다음에 보여 줄 도전장을 돌려준다.
+  #unlockChallenge() {
+    if (loadSave().challengeUnlocked) return null;
+    writeSave({ challengeUnlocked: true });
+    return () =>
+      this.screens.invitation({
+        challenge: this.data.challenge,
+        accept: () => this.#select({ challenge: true }),
+        title: () => this.showTitle(1),
+      });
+  }
+
+  // 캐릭터별로 가장 빨리 깬 시간(프레임)을 남긴다.
+  #clearChallenge() {
+    const { playerId, frames } = this.campaign;
+    const { challengeRecords = {} } = loadSave();
+    const previous = challengeRecords[playerId] ?? Infinity;
+    writeSave({ challengeRecords: { ...challengeRecords, [playerId]: Math.min(previous, frames) } });
+    this.screens.challengeClear({
+      campaign: this.campaign,
+      best: Math.min(previous, frames),
+      isRecord: frames < previous,
+      title: () => this.showTitle(1),
+    });
   }
 
   render(alpha, dt) {

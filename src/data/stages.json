@@ -25,5 +25,13 @@
     "sky": "#2a0f2e",
     "tint": "#d9a0c8",
     "motes": { "color": "#ff9ae0", "count": 60, "rise": 0.5 }
+  },
+  "evermore_sky": {
+    "name": "에버모어 하늘 성문",
+    "model": "Maps/evermore_side/map_evermore_side.glb",
+    "origin": [190, 15, 12.5],
+    "sky": "#f2b866",
+    "tint": "#ffdca8",
+    "motes": { "color": "#ffffff", "count": 50, "rise": 0.35 }
   }
 }

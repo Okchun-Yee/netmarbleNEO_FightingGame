@@ -1,4 +1,5 @@
 import balance from './data/balance.json' with { type: 'json' };
+import challenge from './data/challenge.json' with { type: 'json' };
 import fighters from './data/fighters.json' with { type: 'json' };
 import lines from './data/lines.json' with { type: 'json' };
 import opponents from './data/opponents.json' with { type: 'json' };
@@ -74,12 +75,12 @@ function start({ models, images, sheets }) {
   const speech = new Speech(lines, images, fighters);
   const menu = new Menu();
   const flow = new Flow(
-    { fighters, opponents, players, rounds, stages, tutorial },
+    { fighters, opponents, players, rounds, challenge, stages, tutorial },
     {
       matchView,
       hud,
       menu,
-      screens: new Screens(menu, images, fighters, players),
+      screens: new Screens(menu, images, fighters, players, challenge),
       pauseScreen: new PauseScreen(menu, fighters, players),
       tutorialPanel: new TutorialPanel(),
       speech,
@@ -105,7 +106,7 @@ function start({ models, images, sheets }) {
 function setupDebugKeys(flow, loop, debugView) {
   window.debug = { flow, loop }; // 브라우저 콘솔에서 상태를 보고 바꿀 때 쓴다.
   const matchups = [
-    ...rounds.map(({ opponent, stage }) => ({
+    ...[...rounds, challenge].map(({ opponent, stage }) => ({
       opponent: fighters[opponent],
       stage,
       create: () => new CpuPlayer(opponents[opponent]),

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import challenge from '../src/data/challenge.json' with { type: 'json' };
 import fighters from '../src/data/fighters.json' with { type: 'json' };
 import lines from '../src/data/lines.json' with { type: 'json' };
 import opponents from '../src/data/opponents.json' with { type: 'json' };
@@ -13,8 +14,8 @@ import { Flow } from '../src/flow.js';
 import { keyOf } from '../src/ui/moveList.js';
 
 // 화면을 그리는 대신 어떤 화면이 열렸고 무엇을 고를 수 있는지만 기록한다.
-function setup({ firstRun = false } = {}) {
-  const saved = new Map(firstRun ? [] : [['project-f', '{"tutorial":true}']]);
+function setup({ firstRun = false, save = { tutorial: true } } = {}) {
+  const saved = new Map(firstRun ? [] : [['project-f', JSON.stringify(save)]]);
   const localStorage = { getItem: (key) => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) };
   Object.defineProperty(globalThis, 'localStorage', { value: localStorage, configurable: true });
   const listeners = {};
@@ -28,12 +29,12 @@ function setup({ firstRun = false } = {}) {
   const matchView = { start() {}, observe() {}, render() {} };
   const keyboard = { command: () => makeCommand(), reset() {} };
   const flow = new Flow(
-    { fighters, opponents, players, rounds, stages, tutorial },
+    { fighters, opponents, players, rounds, challenge, stages, tutorial },
     { matchView, hud: {}, menu, screens, pauseScreen, tutorialPanel, speech },
     keyboard,
   );
   flow.showTitle();
-  return { flow, shown, listeners };
+  return { flow, shown, listeners, readSave: () => JSON.parse(saved.get('project-f')) };
 }
 
 function knockOut(flow, side) {
@@ -72,7 +73,74 @@ test('흐름: 타이틀에서 네 라운드를 이기면 엔딩, 다시 타이�
   assert.equal(shown.name, 'ending');
   assert.ok(flow.campaign.frames > 0);
   shown.choices.title();
+  assert.equal(shown.name, 'invitation'); // 처음 깨면 도전장이 온다.
+  shown.choices.title();
   assert.equal(shown.name, 'title');
+});
+
+function clearStory(flow, shown) {
+  flow.startCampaign('swordsman');
+  for (const { opponent } of rounds) {
+    shown.choices.start();
+    playRound(flow, 1);
+    if (opponent !== rounds.at(-1).opponent) shown.choices.next();
+  }
+}
+
+test('도전 모드: 처음에는 잠겨 있고, 본편을 깨면 열려 저장된다', () => {
+  const first = setup();
+  assert.equal(first.shown.choices.challenge, null);
+  clearStory(first.flow, first.shown);
+  assert.equal(first.readSave().challengeUnlocked, true); // 엔딩 화면에서 창을 닫아도 남는다.
+  first.shown.choices.title();
+  assert.equal(first.shown.name, 'invitation');
+  first.shown.choices.accept();
+  assert.deepEqual([first.shown.name, first.shown.choices.challenge], ['select', true]);
+  first.shown.choices.back();
+  assert.ok(first.shown.choices.challenge);
+
+  const again = setup({ save: first.readSave() }); // 다시 실행한 경우
+  assert.ok(again.shown.choices.challenge);
+  clearStory(again.flow, again.shown);
+  again.shown.choices.title();
+  assert.equal(again.shown.name, 'title'); // 이미 열려 있으면 도전장은 생략한다.
+});
+
+test('도전 모드: 천사씨와 3판 2선승으로 싸우고, 캐릭터별 최단 기록을 남긴다', () => {
+  const { flow, shown, readSave } = setup({ save: { tutorial: true, challengeUnlocked: true } });
+  const enter = (playerId) => {
+    flow.showTitle();
+    shown.choices.challenge();
+    shown.choices.choose(playerId);
+    assert.equal(shown.name, 'intro');
+    shown.choices.start();
+  };
+  enter('witch');
+  assert.deepEqual(flow.round.battle.fighters.map(({ data }) => data.name), ['위치', '천사씨']);
+  assert.equal(flow.round.gamesToWin, 2);
+  playRound(flow, 0);
+  assert.deepEqual([shown.name, shown.choices.tip], ['gameOver', challenge.tips[1]]);
+  assert.equal(readSave().challengeRecords, undefined);
+
+  shown.choices.retry();
+  assert.equal(flow.campaign.frames, 0); // 기록은 이긴 도전의 시간만 잰다.
+  shown.choices.start();
+  for (let i = 0; i < 300; i++) flow.step();
+  playRound(flow, 1);
+  assert.deepEqual([shown.name, shown.choices.isRecord], ['challengeClear', true]);
+  const slow = readSave().challengeRecords.witch;
+  assert.equal(slow, flow.campaign.frames);
+
+  enter('witch');
+  playRound(flow, 1);
+  const fast = readSave().challengeRecords.witch;
+  assert.ok(fast < slow && shown.choices.isRecord);
+  enter('witch');
+  for (let i = 0; i < 300; i++) flow.step();
+  playRound(flow, 1);
+  assert.deepEqual([shown.choices.isRecord, shown.choices.best, readSave().challengeRecords.witch], [false, fast, fast]);
+  shown.choices.title();
+  assert.deepEqual([shown.name, shown.choices.index, shown.choices.records], ['title', 1, { witch: fast }]);
 });
 
 test('흐름: 한 라운드를 지면 게임 오버다', () => {
@@ -202,7 +270,7 @@ test('데이터: 화면에 쓰는 초상과 콤보 설명이 모두 있다', () 
 });
 
 test('데이터: 싸우는 캐릭터마다 판 사이 대사와 초상이 있다', () => {
-  for (const id of [...Object.keys(players), ...rounds.map(({ opponent }) => opponent)]) {
+  for (const id of [...Object.keys(players), ...[...rounds, challenge].map(({ opponent }) => opponent)]) {
     const { portrait, behind, even } = lines[id];
     assert.ok(resourceList.includes(portrait), portrait);
     assert.ok(behind.length > 0 && even.length > 0, id);

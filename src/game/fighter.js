@@ -34,6 +34,23 @@ export class Fighter {
     return this.data.health ?? balance.health;
   }
 
+  // 난이도 배율 (GDD 6-5). 도전 상대만 있고, 각성하면 커진다.
+  get scale() {
+    const { scale } = this.data;
+    if (!scale) return 1;
+    return this.enraged ? scale.awaken : scale.start;
+  }
+
+  // 데미지에는 배율의 절반만 반영한다. 체력과 함께 그대로 올리면 지나치게 가혹하다.
+  get damageRate() {
+    return 1 + (this.scale - 1) / 2;
+  }
+
+  // 준비 동작 동안 맞아도 끊기지 않는다 (데미지는 그대로 받는다).
+  get armored() {
+    return this.stateFrame < (this.move?.armor ?? 0);
+  }
+
   get grounded() {
     return this.y === 0;
   }

@@ -56,7 +56,7 @@ export class FighterView {
 
     const { move, landedAt } = fighter;
     const landed = landedAt !== null;
-    const prelude = move?.prelude && frame < move.prelude.frames ? move.prelude : null;
+    const prelude = preludeAt(move, frame);
     const spec = landed
       ? move.landClip
       : move
@@ -96,10 +96,10 @@ export class FighterView {
 
     if (fighter?.move) {
       const { startup, clipHitTime, clipSpeed = 1, clipLoop, clipKeys, prelude } = fighter.move;
+      if (preludeAt(fighter.move, frame)) return (frame * STEP * (prelude.speed ?? 1)) % duration;
       if (clipLoop) return (frame * STEP) % duration;
       if (clipKeys) return Math.min(interpolate(clipKeys, frame), duration);
       const begin = prelude?.frames ?? 0; // 앞 동작(돌진 달리기 등)이 끝난 뒤부터 센다.
-      if (frame < begin) return (frame * STEP * (prelude.speed ?? 1)) % duration;
       const time =
         frame < startup
           ? ((frame - begin) / (startup - begin)) * clipHitTime
@@ -120,6 +120,9 @@ export class FighterView {
     return from + Math.sign(to - from) * progress;
   }
 }
+
+// 본 동작 앞에 나오는 준비 동작(달리기, 웅크리기 등). 끝났거나 없으면 null
+const preludeAt = (move, frame) => (move?.prelude && frame < move.prelude.frames ? move.prelude : null);
 
 // keys: [[프레임, 동작 시간(초)], ...]. 같은 동작을 되감아 여러 번 찌르는 기술에 쓴다.
 function interpolate(keys, frame) {

@@ -107,7 +107,7 @@ function updateAttack(fighter, command, opponent, frame) {
     return;
   }
   if (startCharge(fighter, command)) return;
-  updateDash(fighter);
+  updateDash(fighter, opponent);
 
   const { startup, active } = fighter.move;
   const cancelable = fighter.chain.inputs.length > 0 && fighter.moveConnected;

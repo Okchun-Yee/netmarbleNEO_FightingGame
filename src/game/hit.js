@@ -37,11 +37,12 @@ function fromFront({ attacker, defender, facing, projectile }) {
   return (attacker.x - defender.x) * defender.facing >= 0;
 }
 
-// 결과: hit(적중), block(막음), parry(패링)
+// 결과: hit(적중), block(막음), parry(패링), break(막기가 깨짐)
 function judge(strike, frame) {
-  const { defender } = strike;
+  const { defender, hit } = strike;
   const guarding = defender.state === 'block' || defender.state === 'blockstun';
   if (!guarding || !fromFront(strike)) return 'hit';
+  if (hit.guardBreak) return 'break';
   const inWindow = frame - defender.parryStart < balance.parryFrames;
   return defender.state === 'block' && inWindow ? 'parry' : 'block';
 }
@@ -49,7 +50,8 @@ function judge(strike, frame) {
 function applyHit(strike, frame) {
   const { attacker, defender, hit, index, projectile } = strike;
   const type = judge(strike, frame);
-  const damage = { hit: hit.damage, block: Math.round(hit.damage * balance.blockDamageRate), parry: 0 }[type];
+  const rate = { hit: 1, block: balance.blockDamageRate, break: balance.guardBreakDamageRate, parry: 0 }[type];
+  const damage = Math.round(hit.damage * attacker.damageRate * rate);
 
   if (projectile) {
     projectile.done = true;
@@ -58,7 +60,7 @@ function applyHit(strike, frame) {
   } else attacker.connectedHit = index;
 
   if (type === 'parry') applyParry(strike, frame);
-  else applyDamage(strike, type === 'block', damage);
+  else applyDamage(strike, type, damage);
 
   if (type === 'hit') attacker.addGauge(hit.gauge);
   else attacker.breakChain(); // 막히거나 패링당하면 콤보가 끊긴다.
@@ -67,19 +69,21 @@ function applyHit(strike, frame) {
 }
 
 // 패링에 성공하면 바로 움직일 수 있고, 근접 공격을 한 상대는 크게 굳는다.
-function applyParry({ attacker, defender, projectile }, frame) {
+function applyParry({ attacker, defender, hit, projectile }, frame) {
   defender.addGauge(balance.parryGauge);
   defender.continueChain([{ button: 'parry' }], frame + balance.parryComboFrames);
   if (projectile) return;
   attacker.enter('parried');
-  attacker.stunFrames = balance.parriedFrames;
+  attacker.stunFrames = hit.parriedFrames ?? balance.parriedFrames;
   attacker.vx = 0;
 }
 
-function applyDamage(strike, blocked, damage) {
+function applyDamage(strike, type, damage) {
   const { defender, hit } = strike;
+  const blocked = type === 'block';
   const airborne = !defender.grounded;
   defender.health = Math.max(0, defender.health - damage);
+  if (defender.armored && defender.health > 0) return;
   defender.breakChain();
 
   if (defender.health === 0) {
@@ -87,20 +91,23 @@ function applyDamage(strike, blocked, damage) {
   } else if (blocked) {
     defender.enter('blockstun');
     defender.stunFrames = hit.blockstun;
+  } else if (type === 'break') {
+    defender.enter('hitstun');
+    defender.stunFrames = hit.guardBreak;
   } else if (airborne || hit.knockdown) {
     defender.enter('down');
   } else {
     defender.enter('hitstun');
     defender.stunFrames = hit.hitstun;
   }
-  if (airborne || (hit.knockdown && !blocked)) defender.vy = balance.airHitPopVelocity;
+  if (airborne || (hit.knockdown && type === 'hit')) defender.vy = balance.airHitPopVelocity;
   knockBack(strike, blocked);
 }
 
 // 벽에 몰린 상대는 더 밀리지 않으므로 대신 근접 공격한 쪽이 밀려난다.
 // 막으면 덜 밀려나므로 빈틈이 큰 공격을 막은 쪽이 반격할 수 있다.
 function knockBack({ attacker, defender, hit, facing, projectile }, blocked) {
-  const speed = hit.knockback * (blocked ? balance.blockKnockbackRate : 1);
+  const speed = blocked ? (hit.blockKnockback ?? hit.knockback * balance.blockKnockbackRate) : hit.knockback;
   const cornered = defender.x * facing >= balance.stage.halfWidth;
   defender.vx = cornered ? 0 : facing * speed;
   if (cornered && !projectile && attacker.grounded) attacker.vx = -facing * speed;
