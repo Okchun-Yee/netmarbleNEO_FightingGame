@@ -132,7 +132,7 @@ export class Tutorial {
   // 연습 중에는 쓰러지지 않게 체력을 채우고, 특수공격 단계에서는 게이지도 채운다.
   #refill(player, dummy) {
     for (const fighter of [player, dummy]) {
-      if (CALM.has(fighter.state) || fighter.health < balance.health / 3) fighter.health = balance.health;
+      if (CALM.has(fighter.state) || fighter.health < fighter.maxHealth / 3) fighter.health = fighter.maxHealth;
     }
     if (this.current.id === 'special' && player.moveId !== 'special') player.addGauge(balance.gaugeMax);
   }

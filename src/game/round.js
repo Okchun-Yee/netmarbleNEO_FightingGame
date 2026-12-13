@@ -76,7 +76,9 @@ export class Round {
     if (knockedOut.includes(true)) {
       this.#finish(knockedOut[0] && knockedOut[1] ? null : knockedOut.indexOf(false), 'ko');
     } else if (this.timeLeft <= 0) {
-      this.#finish(a.health === b.health ? null : Number(b.health > a.health), 'time');
+      // 최대 체력이 서로 다르므로 남은 비율로 비교한다.
+      const [left, right] = [a, b].map((fighter) => fighter.health / fighter.maxHealth);
+      this.#finish(left === right ? null : Number(right > left), 'time');
     }
   }
 

@@ -1,7 +1,7 @@
 {
-  "health": 1000,
+  "health": 2000,
   "gamesToWin": 2,
-  "gameSeconds": 60,
+  "gameSeconds": 99,
   "introFrames": 100,
   "outroFrames": 190,
   "poseFrame": 50,

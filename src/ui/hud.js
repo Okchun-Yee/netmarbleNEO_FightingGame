@@ -62,7 +62,7 @@ export class Hud {
   update(round) {
     round.battle.fighters.forEach((fighter, i) => {
       const { health, gauge, gaugeBar, move, wins, frames } = this.sides[i];
-      health.style.width = `${(fighter.health / balance.health) * 100}%`;
+      health.style.width = `${(fighter.health / fighter.maxHealth) * 100}%`;
       gauge.style.width = `${(fighter.gauge / balance.gaugeMax) * 100}%`;
       gaugeBar.classList.toggle('full', fighter.gaugeFull);
       move.style.opacity = frames > 0 ? 1 : 0;

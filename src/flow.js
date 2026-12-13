@@ -9,7 +9,8 @@ const DUMMY_TINT = 0x8a8f9c;
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
-// 타이틀 → 튜토리얼(첫 실행) → 캐릭터 선택 → (상대 소개 → 대전 → 결과) × 4 → 엔딩 또는 게임 오버 → 타이틀
+// 타이틀 → 튜토리얼(첫 실행) → 캐릭터 선택 → (상대 소개 → 대전 → 결과) × 4 → 엔딩 → 타이틀
+// 지면 게임 오버이고, 그 라운드에 다시 도전하거나 타이틀로 간다.
 //   demo   타이틀 뒤에서 CPU끼리 싸우는 화면
 //   wait   대전 밖의 화면을 보는 중 (로직은 멈춘다)
 //   fight  대전 중 (튜토리얼 포함)
@@ -67,7 +68,7 @@ export class Flow {
   // 실제 전투 로직 위에서 단계별로 연습한다. 끝내거나 건너뛰면 다음부터는 자동으로 시작하지 않는다.
   startTutorial() {
     const { fighters, tutorial } = this.data;
-    const dummy = { ...fighters[tutorial.player], name: '허수아비' };
+    const dummy = { ...fighters[tutorial.player], name: '허수아비', health: tutorial.dummyHealth };
     const steps = new Tutorial(tutorial, { player: fighters[tutorial.player], dummy }, this.keyboard);
     this.#show(steps, tutorial.stage, DUMMY_TINT);
     this.tutorial = steps;
@@ -174,7 +175,11 @@ export class Flow {
     const won = round.winner === 0;
     this.losses[beaten.opponent] = won ? 0 : (this.losses[beaten.opponent] ?? 0) + 1;
     campaign.finishRound(won);
-    if (campaign.status === 'over') this.screens.gameOver({ campaign, wins, tip: this.#tip(beaten), title });
+    const retry = () => {
+      campaign.retry();
+      this.#introduce();
+    };
+    if (campaign.status === 'over') this.screens.gameOver({ campaign, wins, tip: this.#tip(beaten), retry, title });
     else if (campaign.status === 'cleared') this.screens.ending({ campaign, title });
     else this.screens.result({ campaign, beaten, wins, next: () => this.#introduce() });
   }

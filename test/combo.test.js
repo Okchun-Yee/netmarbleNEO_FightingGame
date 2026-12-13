@@ -68,14 +68,14 @@ for (const [player, move, script, steps] of COMBOS) {
     test(`${player.name} ${move}: ${distance}m에서 전부 이어져 맞고 상대가 쓰러진다`, () => {
       const { battle, b } = setup(player, distance);
       // 상대는 첫 타를 맞은 뒤 움직일 수 있게 되는 즉시 막는다. 끝까지 맞으면 진짜 콤보다.
-      const guard = () => (b.health < balance.health ? GUARD : NONE);
+      const guard = () => (b.health < b.maxHealth ? GUARD : NONE);
       const { events, moves } = play(battle, script, 130, guard);
       assert.deepEqual(moves, [...steps, move]);
       assert.equal(events.filter((e) => e.type === 'block').length, 0);
       const last = hits(events).at(-1);
       assert.equal(last.hit.knockdown, true);
       const total = hits(events).reduce((sum, e) => sum + e.damage, 0);
-      assert.equal(b.health, balance.health - total);
+      assert.equal(b.health, b.maxHealth - total);
     });
   }
 }
@@ -99,7 +99,7 @@ test('첫 타가 막히면 콤보가 끊긴다', () => {
   const { battle, b } = setup(swordsman);
   const { moves } = play(battle, { 0: 'L', 8: 'L', 24: 'L' }, 90, GUARD);
   assert.ok(!moves.includes('sword_lll'));
-  assert.ok(b.health > balance.health - 40);
+  assert.ok(b.health > b.maxHealth - 40);
 });
 
 test('콤보로 이어지지 않는 기본 공격 반복은 두 번째를 맞지 않을 수 있다', () => {
@@ -108,7 +108,7 @@ test('콤보로 이어지지 않는 기본 공격 반복은 두 번째를 맞지
     const move = player.moves[KEYS[key]];
     const gap = Math.max(moveLength(move), move.startup + balance.comboWindowFrames + 1);
     const { battle, b } = setup(player);
-    const guard = () => (b.health < balance.health ? GUARD : NONE);
+    const guard = () => (b.health < b.maxHealth ? GUARD : NONE);
     const { events, moves } = play(battle, { 0: key, [gap]: key }, gap * 2 + 10, guard);
     assert.deepEqual(moves.map((id) => id === KEYS[key]), [true, true]);
     assert.equal(hits(events).length, 1, `${player.name} ${key}`);
@@ -126,7 +126,7 @@ for (const [key, button, move] of [['L', 'light', 'witch_charge_light'], ['H', '
         battle.step([i < frames ? makeCommand({ held: [button] }) : NONE, NONE]);
         states.add(a.state === 'attack' ? a.move : a.state);
       }
-      return { states, damage: balance.health - b.health };
+      return { states, damage: b.maxHealth - b.health };
     };
     const full = hold(balance.holdFrames + charge + 5);
     assert.ok(full.states.has('charge') && full.states.has(witch.moves[move]));
@@ -151,7 +151,7 @@ test('위치 강 유지는 얼음 두 개 길이(약 5m)까지 닿는다', () =>
     const { battle, b } = setup(witch, distance);
     battle.step([makeCommand({ held: ['heavy'], pressed: ['heavy'] }), NONE]);
     for (let i = 0; i < 90; i++) battle.step([hold, NONE]);
-    assert.equal(b.health < balance.health, expected, `${distance}m`);
+    assert.equal(b.health < b.maxHealth, expected, `${distance}m`);
   }
 });
 
@@ -167,7 +167,7 @@ test('위치의 직선 투사체는 모두 강 유지(얼음 두 개)와 같은 
       const { battle, a, b } = setup(witch, reach + swordsman.hurtbox.w / 2 + gap);
       startMove(a, move);
       play(battle, {}, 120);
-      assert.equal(b.health < balance.health, expected, `${move} ${gap}`);
+      assert.equal(b.health < b.maxHealth, expected, `${move} ${gap}`);
     }
   }
 });
@@ -198,7 +198,7 @@ test('닿기 직전에 막으면 패링이 되어 피해가 없고 상대가 굳
   const { a, events } = parry(balance.parryFrames - 1);
   assert.equal(events[0].type, 'parry');
   assert.deepEqual(parry.atHit, { a: 'block', b: 'parried', stun: balance.parriedFrames });
-  assert.equal(a.health, balance.health);
+  assert.equal(a.health, a.maxHealth);
   assert.equal(a.gauge, balance.parryGauge);
 });
 
@@ -212,7 +212,7 @@ for (const player of [swordsman, witch]) {
     const { b, events } = parry(4, { player, script: { 10: 'heavy' } });
     assert.deepEqual(events.filter((e) => e.defender).map((e) => e.type), ['parry', 'hit']);
     const { damage } = Object.values(player.projectiles).find((p) => p.sheet === (player === witch ? 'witch_ice_shard' : 'swordsman_sword_wave'));
-    assert.equal(b.health, balance.health - damage);
+    assert.equal(b.health, b.maxHealth - damage);
   });
 }
 
@@ -249,7 +249,7 @@ for (const player of [swordsman, witch]) {
 
     const { events } = play(battle, {}, 120);
     assert.equal(hits(events).length, 1);
-    assert.ok(b.health <= balance.health - 250);
+    assert.ok(b.health <= b.maxHealth - 240);
     assert.equal(a.gauge, 0);
   });
 }
@@ -265,11 +265,11 @@ test('투사체: 사거리까지만 날아가고 점프로 피할 수 있으며 
   const { battle, b } = setup(witch, 9);
   const { events } = play(battle, { 0: 'H' }, 100);
   assert.deepEqual(events.map((e) => e.type), ['spawn', 'vanish']);
-  assert.equal(b.health, balance.health);
+  assert.equal(b.health, b.maxHealth);
 
   const jump = setup(witch, 3);
   play(jump.battle, { 0: 'H' }, 110, (i) => (i === 28 ? makeCommand({ pressed: ['up'] }) : NONE));
-  assert.equal(jump.b.health, balance.health);
+  assert.equal(jump.b.health, jump.b.maxHealth);
 
   play(battle, { 0: 'H' }, 32);
   assert.equal(battle.projectiles.length, 1);

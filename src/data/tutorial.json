@@ -1,6 +1,7 @@
 {
   "player": "swordsman",
   "stage": "evermore",
+  "dummyHealth": 1000,
   "steps": [
     {
       "id": "move",

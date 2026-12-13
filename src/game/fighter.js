@@ -17,7 +17,7 @@ export class Fighter {
     this.vx = 0;
     this.vy = 0;
     this.facing = facing; // 1: 오른쪽, -1: 왼쪽
-    this.health = balance.health;
+    this.health = this.maxHealth;
     this.gauge = 0;
     this.enraged = false; // 보스가 격노한 상태인지
     this.stunFrames = 0;
@@ -27,6 +27,11 @@ export class Fighter {
     this.breakChain();
     this.buffer.clear();
     this.enter('idle');
+  }
+
+  // 캐릭터 데이터에 health가 없으면 기본 체력을 쓴다.
+  get maxHealth() {
+    return this.data.health ?? balance.health;
   }
 
   get grounded() {
