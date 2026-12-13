@@ -66,16 +66,20 @@ export class Hud {
       gauge.style.width = `${(fighter.gauge / balance.gaugeMax) * 100}%`;
       gaugeBar.classList.toggle('full', fighter.gaugeFull);
       move.style.opacity = frames > 0 ? 1 : 0;
-      wins.forEach((win, n) => win.classList.toggle('won', n < round.wins[i]));
+      wins.forEach((win, n) => {
+        win.hidden = n >= round.gamesToWin;
+        win.classList.toggle('won', n < round.wins[i]);
+      });
     });
-    this.timer.textContent = round.secondsLeft;
+    this.timer.textContent = round.secondsLeft ?? ''; // 튜토리얼에는 시간제한이 없다.
     this.timer.classList.toggle('hurry', round.secondsLeft <= HURRY_SECONDS);
     this.message.textContent = messageOf(round);
   }
 }
 
 // 화면 가운데에 크게 띄우는 글자
-function messageOf({ phase, phaseFrame, game, result }) {
+function messageOf({ phase, phaseFrame, game, result, message }) {
+  if (phase === 'drill') return message;
   if (phase === 'intro') return phaseFrame < balance.introFrames * 0.7 ? `${game}판` : '준비';
   if (phase === 'fight') return phaseFrame < START_FRAMES ? '시작!' : '';
   if (phaseFrame < balance.poseFrame) return result.reason === 'ko' ? 'K.O.' : '시간 종료';

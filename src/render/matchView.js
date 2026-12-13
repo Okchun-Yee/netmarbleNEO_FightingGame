@@ -5,7 +5,7 @@ export class MatchView {
   #fighterViews = [];
   #game = 0;
 
-  // parts: { scene, stage, vfx, hud, cutin }, models: Map(경로 → gltf)
+  // parts: { scene, stage, vfx, hud, cutin, marker }, models: Map(경로 → gltf)
   constructor(parts, models) {
     Object.assign(this, parts);
     this.models = models;
@@ -47,6 +47,7 @@ export class MatchView {
     battle.fighters.forEach((fighter, i) => this.#fighterViews[i].update(fighter, ratio, dt));
     this.vfx.update(ratio, dt);
     this.stage.update(dt);
+    this.marker.update(this.round.marker ?? null, dt);
     this.hud.update(this.round);
     this.scene.render(...this.#fighterViews.map((view) => view.object.position));
   }
