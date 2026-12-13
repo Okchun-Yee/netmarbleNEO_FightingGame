@@ -83,6 +83,29 @@ test('흐름: 한 라운드를 지면 게임 오버다', () => {
   assert.equal(flow.mode, 'demo');
 });
 
+test('흐름: 게임 오버에서 다시 도전하면 진 라운드의 첫 판부터 이어서 한다', () => {
+  const { flow, shown } = setup();
+  flow.startCampaign('witch');
+  shown.choices.start();
+  playRound(flow, 1);
+  shown.choices.next();
+  shown.choices.start();
+  playRound(flow, 0);
+  assert.equal(shown.name, 'gameOver');
+  const { frames } = flow.campaign;
+  shown.choices.retry();
+  assert.equal(shown.name, 'intro');
+  assert.equal(shown.choices.tip, rounds[1].tips[1]); // 진 만큼 공략이 자세해진다.
+  shown.choices.start();
+  assert.equal(flow.campaign.number, 2);
+  assert.equal(flow.round.battle.fighters[0].data.name, '위치');
+  assert.deepEqual([flow.round.wins, flow.round.game], [[0, 0], 1]);
+  playRound(flow, 1);
+  assert.equal(shown.name, 'result');
+  assert.equal(flow.campaign.number, 3);
+  assert.ok(flow.campaign.frames > frames);
+});
+
 test('흐름: Esc나 창을 벗어나면 멈추고, 이어서 할 수 있다', () => {
   const { flow, shown, listeners } = setup();
   listeners.blur();

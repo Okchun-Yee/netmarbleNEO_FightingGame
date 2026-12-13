@@ -117,7 +117,7 @@ export class Screens {
     );
   }
 
-  gameOver({ campaign, wins, tip, title }) {
+  gameOver({ campaign, wins, tip, retry, title }) {
     const { current, number, playerId } = campaign;
     this.#open(
       'result lose',
@@ -130,7 +130,7 @@ export class Screens {
           h('p.tip', h('b', '공략'), tip),
         ),
       ],
-      [['타이틀로', title]],
+      [[`라운드 ${number} 다시 도전`, retry], ['타이틀로', title]],
       { guard: true },
     );
   }
