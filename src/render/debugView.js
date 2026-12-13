@@ -29,7 +29,7 @@ export class DebugView {
     this.text.hidden = !this.group.visible;
   }
 
-  update({ battle, game, phase, phaseFrame }, opponentLabel, paused) {
+  update({ battle, controllers, game, phase, phaseFrame }, paused) {
     if (!this.visible) return;
 
     const { w, h } = balance.pushbox;
@@ -44,7 +44,7 @@ export class DebugView {
     this.text.textContent = [
       `${game}판 ${phase} ${phaseFrame}  frame ${battle.frame}${paused ? '  [일시정지]' : ''}   거리 ${distance(battle)}m`,
       ...battle.fighters.map((f, i) => `${i + 1}P ${describe(f)}`),
-      opponentLabel,
+      controllers[1].label,
       '노랑 밀어내기 · 초록 피격 · 빨강 공격',
       '1 소드맨 · 2 위치 · T 상대 바꾸기 · G 게이지 채우기 · K 상대 체력 1 · R 초기화 · P 일시정지 · . 한 프레임 · F2 끄기',
     ].join('\n');
