@@ -68,13 +68,12 @@ test('시드가 같으면 같은 판이 되고, CPU는 패링하지 않는다', 
 
 test('반응 시간이 지나야 공격을 보고 막는다', () => {
   const reactionFrames = 6;
-  const { battle, cpu, a, b } = setup(witch, 1, {
+  const { battle, cpu, b } = setup(witch, 1, {
     reactionFrames,
     attackInterval: [999, 999],
     threat: { guard: 1 },
     preferredDistance: [0, 99],
   });
-  [a.x, b.x] = [-0.7, 0.7]; // 지팡이가 닿는 거리
   for (let i = 0; i < 40; i++) battle.step([NONE, cpu.command(battle)]);
   const start = battle.frame + 1;
   for (let i = 0; i < 60 && b.state !== 'block'; i++) {
@@ -82,6 +81,26 @@ test('반응 시간이 지나야 공격을 보고 막는다', () => {
   }
   assert.equal(b.state, 'block');
   assert.equal(battle.frame - start, reactionFrames + 1);
+});
+
+test('멀리서 쏜 투사체에는 shot, 가까이서 쏜 투사체에는 threat 비율로 대응한다', () => {
+  for (const [distance, expected] of [[4, 'jump'], [1.5, 'block']]) {
+    const { battle, cpu, a, b } = setup(witch, 1, {
+      reactionFrames: 6,
+      attackInterval: [999, 999],
+      threat: { guard: 1 },
+      shot: { jump: 1 },
+      preferredDistance: [0, 99],
+    });
+    a.reset(-distance / 2, 1);
+    b.reset(distance / 2, -1);
+    const states = [];
+    for (let i = 0; i < 30; i++) {
+      battle.step([i === 0 ? makeCommand({ pressed: ['light'] }) : NONE, cpu.command(battle)]);
+      states.push(b.state);
+    }
+    assert.equal(states.find((state) => !['idle', 'walk'].includes(state)), expected, `${distance}m`);
+  }
 });
 
 test('코나의 모든 공격 동작은 발동되고 맞는다', () => {

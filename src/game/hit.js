@@ -51,8 +51,11 @@ function applyHit(strike, frame) {
   const type = judge(strike, frame);
   const damage = { hit: hit.damage, block: Math.round(hit.damage * balance.blockDamageRate), parry: 0 }[type];
 
-  if (projectile) projectile.done = true;
-  else attacker.connectedHit = index;
+  if (projectile) {
+    projectile.done = true;
+    // 투사체만 쏘는 기술은 그 투사체가 닿아야 맞힌 것이 된다. 근접 공격과 같은 조건으로 콤보가 이어진다.
+    if (projectile.actionId === attacker.actionId && !attacker.move?.hitbox) attacker.connectedHit = 0;
+  } else attacker.connectedHit = index;
 
   if (type === 'parry') applyParry(strike, frame);
   else applyDamage(strike, type === 'block', damage);

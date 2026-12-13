@@ -120,16 +120,15 @@ function jumpAttack(player, button, { wait = 14, distance = 1, right = NONE, for
   return { ...log, a, b };
 }
 
-test('소드맨 점프 약공격: 떨어지면서 한 번 맞고 착지 후 바로 움직인다', () => {
-  const jumpLight = swordsman.moves.jump_light;
-  const { events, b, landed, free } = jumpAttack(swordsman, 'light');
-  assert.deepEqual(events.map((e) => e.type), ['hit']);
-  assert.equal(b.health, b.maxHealth - jumpLight.damage);
-  assert.equal(free - landed, jumpLight.recovery);
-});
-
 for (const player of [swordsman, witch]) {
   const { jump_light: jumpLight, jump_heavy: jumpHeavy } = player.moves;
+
+  test(`${player.name} 점프 약공격: 떨어지면서 한 번 찌르고 착지 후 바로 움직인다`, () => {
+    const { events, b, landed, free } = jumpAttack(player, 'light');
+    assert.deepEqual(events.map((e) => e.type), ['hit']);
+    assert.equal(b.health, b.maxHealth - jumpLight.damage);
+    assert.equal(free - landed, jumpLight.recovery);
+  });
 
   test(`${player.name} 점프 강공격: 공중에 잠깐 머문 뒤 빠르게 떨어져 쓰러뜨리고, 착지 후 크게 굳는다`, () => {
     const heavy = jumpAttack(player, 'heavy');
@@ -153,25 +152,6 @@ for (const player of [swordsman, witch]) {
     assert.ok(jumpHeavy.recovery > kona.moves.light.startup + 10);
   });
 }
-
-test('위치 점프 약공격: 공중에서 대각선 아래로 쏜 마법탄이 맞는다', () => {
-  const { events, b, landed, free } = jumpAttack(witch, 'light', { distance: 2 });
-  const types = events.map((e) => e.type);
-  assert.deepEqual(types, ['spawn', 'hit', 'vanish']);
-  const { projectile } = events[0];
-  assert.ok(projectile.vx > 0 && projectile.vy < 0);
-  assert.equal(b.health, b.maxHealth - witch.projectiles.bolt_air.damage);
-  assert.equal(free - landed, witch.moves.jump_light.recovery);
-});
-
-test('위치 점프 약공격은 언제 눌러도 나가고, 멀리 있는 상대에게 닿기 전에 바닥에서 사라진다', () => {
-  for (let wait = 4; wait <= 40; wait++) {
-    const { events, pressY } = jumpAttack(witch, 'light', { wait, distance: 5 });
-    if (pressY < balance.airAttackMinHeight) continue;
-    assert.deepEqual(events.map((e) => e.type), ['spawn', 'vanish'], `${wait}프레임`);
-    assert.equal(events[1].projectile.y, 0);
-  }
-});
 
 test('바닥에 가까우면 점프 공격이 나가지 않고, 점프 한 번에 한 번만 공격한다', () => {
   const { battle, a } = setup(swordsman, kona, 5);

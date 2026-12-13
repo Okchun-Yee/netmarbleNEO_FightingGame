@@ -100,7 +100,7 @@ function tryAirAttack(fighter, frame) {
 }
 
 // 콤보가 이어지는 중이면 판정이 끝난 뒤 남은 경직을 다음 공격으로 끊을 수 있다.
-// 근접 공격은 맞혔을 때만 끊을 수 있다. 빗나가거나 막히면(hit.js에서 chain을 비움) 경직을 끝까지 받는다.
+// 근접 공격도 투사체도 맞혔을 때만 끊을 수 있다. 빗나가거나 막히면(hit.js에서 chain을 비움) 경직을 끝까지 받는다.
 function updateAttack(fighter, command, opponent, frame) {
   if (fighter.move.air) {
     if (updateAirMove(fighter)) act(fighter, command, opponent, frame);
@@ -109,8 +109,8 @@ function updateAttack(fighter, command, opponent, frame) {
   if (startCharge(fighter, command)) return;
   updateDash(fighter);
 
-  const { startup, active, hitbox } = fighter.move;
-  const cancelable = fighter.chain.inputs.length > 0 && (!hitbox || fighter.moveConnected);
+  const { startup, active } = fighter.move;
+  const cancelable = fighter.chain.inputs.length > 0 && fighter.moveConnected;
   if (cancelable && fighter.stateFrame >= startup + active) {
     if (trySpecial(fighter, frame, fighter.stateFrame)) return;
     const next = fighter.buffer.firstPress(ATTACKS);

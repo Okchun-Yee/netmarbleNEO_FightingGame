@@ -64,7 +64,7 @@ const COMBOS = [
   [witch, 'witch_lhh', { 0: 'L', 14: 'H', 36: 'H' }, ['light', 'heavy']],
 ];
 for (const [player, move, script, steps] of COMBOS) {
-  for (const distance of player === witch ? [0.8, 1.2, 1.85] : [0.8, 1.2, 1.5]) {
+  for (const distance of player === witch ? [1, 2, 3] : [0.8, 1.2, 1.5]) {
     test(`${player.name} ${move}: ${distance}m에서 전부 이어져 맞고 상대가 쓰러진다`, () => {
       const { battle, b } = setup(player, distance);
       // 상대는 첫 타를 맞은 뒤 움직일 수 있게 되는 즉시 막는다. 끝까지 맞으면 진짜 콤보다.
@@ -137,12 +137,28 @@ for (const [key, button, move] of [['L', 'light', 'witch_charge_light'], ['H', '
   });
 }
 
-test('위치 약공격은 지팡이가 닿는 거리에서만 맞고, 세 번째에 마법탄이 나간다', () => {
-  const near = setup(witch, 1.5);
-  const { events } = play(near.battle, { 0: 'L', 14: 'L', 28: 'L' }, 60);
-  assert.deepEqual(events.map((e) => e.type).slice(0, 4), ['hit', 'hit', 'spawn', 'hit']);
-  const far = setup(witch, 2.5);
-  assert.deepEqual(play(far.battle, { 0: 'L' }, 60).events, []);
+test('위치 약공격과 약 약 약은 멀리서도 마법탄으로 맞는다', () => {
+  for (const distance of [1, 3, 5]) {
+    const { battle } = setup(witch, distance);
+    const { events } = play(battle, { 0: 'L' }, 60);
+    assert.deepEqual(events.map((e) => e.type).slice(0, 2), ['spawn', 'hit'], `${distance}m`);
+  }
+  const { battle } = setup(witch, 3);
+  const { events } = play(battle, { 0: 'L', 14: 'L', 28: 'L' }, 120);
+  assert.equal(hits(events).length, 5); // 약공격 두 발 + 마무리 세 발
+});
+
+test('위치 약 약 약은 멀리서 쏘거나 막히면 이어지지 않아 상대가 대응할 수 있다', () => {
+  const script = { 0: 'L', 14: 'L', 28: 'L' };
+  // 멀리서 첫 탄을 맞아도 다음 탄은 막을 수 있다.
+  const far = setup(witch, 4.5);
+  const guard = () => (far.b.health < far.b.maxHealth ? GUARD : NONE);
+  assert.equal(hits(play(far.battle, script, 130, guard).events).length, 1);
+  // 막히면 남은 탄이 연달아 나오지 않는다.
+  const blocked = setup(witch, 2);
+  const { events, moves } = play(blocked.battle, { 0: 'L', 14: 'L' }, 30, () => GUARD);
+  assert.deepEqual(events.filter((e) => ['spawn', 'block', 'hit'].includes(e.type)).map((e) => e.type), ['spawn', 'block']);
+  assert.deepEqual(moves, ['light']);
 });
 
 test('위치 강 유지는 얼음 두 개 길이(약 5m)까지 닿는다', () => {
@@ -158,10 +174,10 @@ test('위치 강 유지는 얼음 두 개 길이(약 5m)까지 닿는다', () =>
 test('위치의 직선 투사체는 모두 강 유지(얼음 두 개)와 같은 거리까지만 닿는다', () => {
   const { x, w } = witch.moves.witch_charge_heavy.hitbox;
   const reach = x + w / 2;
-  const straight = Object.entries(witch.moves).flatMap(([id, { spawns = [] }]) =>
-    spawns.filter((s) => !witch.projectiles[s.id].fall && !witch.projectiles[s.id].angle).map(() => id),
+  const straight = Object.keys(witch.moves).filter((id) =>
+    witch.moves[id].spawns?.some((s) => !witch.projectiles[s.id].fall),
   );
-  assert.deepEqual(straight.sort(), ['heavy', 'parry_throw', 'witch_charge_light', 'witch_lll']);
+  assert.deepEqual(straight.sort(), ['heavy', 'light', 'parry_throw', 'witch_charge_light', 'witch_lll']);
   for (const move of straight) {
     for (const [gap, expected] of [[-0.1, true], [0.1, false]]) {
       const { battle, a, b } = setup(witch, reach + swordsman.hurtbox.w / 2 + gap);

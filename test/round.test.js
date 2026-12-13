@@ -147,9 +147,9 @@ test('데이터: 라운드의 상대와 무대, 고유 기술 이름이 서로 �
   const common = ['light', 'heavy', 'special', 'guard', 'retreat', 'jump', 'wait', 'advance', 'ignore'];
   for (const { opponent, stage } of rounds) {
     assert.ok(resourceList.includes(stages[stage].model), stage);
-    const { fighter, skills = {}, threat, counter, punish, neutral, far = {} } = opponentData[opponent];
+    const { fighter, skills = {}, threat, shot = {}, counter, punish, neutral, far = {} } = opponentData[opponent];
     assert.ok(fighterData[fighter], fighter);
-    for (const weights of [threat, counter, punish, neutral, far]) {
+    for (const weights of [threat, shot, counter, punish, neutral, far]) {
       for (const name of Object.keys(weights)) assert.ok(common.includes(name) || skills[name], name);
     }
   }
