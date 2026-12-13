@@ -32,9 +32,9 @@
     "win": { "files": ["bonus"], "volume": 0.8 },
     "lose": { "files": ["fail"], "volume": 0.8 },
     "unlock": { "files": ["collect5"], "volume": 0.8 },
-    "menu_move": { "files": ["move"], "volume": 0.35 },
-    "menu_confirm": { "files": ["collect3"], "volume": 0.5 },
-    "menu_back": { "files": ["tinywarble"], "volume": 0.45 },
-    "menu_denied": { "files": ["bwah"], "volume": 0.5 }
+    "menu_move": { "files": ["move"], "volume": 0.245 },
+    "menu_confirm": { "files": ["collect3"], "volume": 0.35 },
+    "menu_back": { "files": ["tinywarble"], "volume": 0.315 },
+    "menu_denied": { "files": ["bwah"], "volume": 0.35 }
   }
 }
