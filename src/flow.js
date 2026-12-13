@@ -7,6 +7,8 @@ import { Round } from './game/round.js';
 import { Tutorial } from './game/tutorial.js';
 
 const DUMMY_TINT = 0x8a8f9c;
+const MENU_MUSIC = 'title';
+const JINGLE_MS = 2500; // 승리 효과음이 끝난 뒤에 음악을 튼다.
 
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
 
@@ -40,6 +42,8 @@ export class Flow {
 
   showTitle(index = 0) {
     if (this.mode !== 'demo') this.#startDemo();
+    this.sound.music.duck(false);
+    this.sound.music.play(MENU_MUSIC);
     const { challengeUnlocked = false, challengeRecords = {} } = loadSave();
     this.screens.title({
       index,
@@ -78,6 +82,7 @@ export class Flow {
     const { fighters, tutorial } = this.data;
     const dummy = { ...fighters[tutorial.player], name: '허수아비', health: tutorial.dummyHealth };
     const steps = new Tutorial(tutorial, { player: fighters[tutorial.player], dummy }, this.keyboard);
+    this.sound.music.play(MENU_MUSIC);
     this.#show(steps, tutorial.stage, DUMMY_TINT);
     this.tutorial = steps;
     this.fight();
@@ -88,6 +93,7 @@ export class Flow {
     this.mode = 'wait';
     this.hud.visible = false;
     this.tutorialPanel.hide();
+    this.sound.music.duck(false);
     this.sound.play('goal');
     this.screens.tutorialDone({ next: () => this.#select(), title: () => this.showTitle() });
   }
@@ -124,6 +130,7 @@ export class Flow {
 
   prepare({ opponent, stage, controller, tint }) {
     const player = this.data.fighters[this.campaign.playerId];
+    this.sound.music.play(this.data.stages[stage].music);
     this.#setRound({ player, opponent, stage, tint, controllers: [this.keyboard, controller] });
     this.mode = 'wait';
   }
@@ -143,6 +150,7 @@ export class Flow {
   fight() {
     this.menu.close();
     this.keyboard.reset();
+    this.sound.music.duck(false);
     this.hud.visible = true;
     this.mode = 'fight';
   }
@@ -150,6 +158,7 @@ export class Flow {
   pause() {
     if (this.mode !== 'fight') return;
     this.mode = 'paused';
+    this.sound.music.duck(true);
     this.tutorialPanel.hide();
     const resume = () => this.fight();
     const title = () => this.showTitle();
@@ -197,7 +206,9 @@ export class Flow {
     const won = round.winner === 0;
     this.losses[beaten.opponent] = won ? 0 : (this.losses[beaten.opponent] ?? 0) + 1;
     campaign.finishRound(won);
+    this.sound.music.play(null);
     this.sound.play(won ? 'win' : 'lose');
+    if (campaign.status === 'cleared') this.sound.music.play(MENU_MUSIC, JINGLE_MS);
     const retry = () => {
       campaign.retry();
       this.#introduce();
