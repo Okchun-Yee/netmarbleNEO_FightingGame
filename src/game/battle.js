@@ -69,7 +69,7 @@ export class Battle {
   #updateRage(fighter) {
     const { rage } = fighter.data;
     if (!rage || fighter.state === 'ko') return;
-    if (!fighter.enraged && fighter.health <= balance.health * rage.healthRate) {
+    if (!fighter.enraged && fighter.health <= fighter.maxHealth * rage.healthRate) {
       fighter.enraged = true;
       fighter.addGauge(rage.startGauge);
       this.events.push({ type: 'rage', fighter });

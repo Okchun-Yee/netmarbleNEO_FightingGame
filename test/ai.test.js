@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import balance from '../src/data/balance.json' with { type: 'json' };
 import fighterData from '../src/data/fighters.json' with { type: 'json' };
 import opponentData from '../src/data/opponents.json' with { type: 'json' };
 import { makeCommand } from '../src/core/input.js';
@@ -92,7 +93,7 @@ test('코나의 모든 공격 동작은 발동되고 맞는다', () => {
     if (button === 'special') a.addGauge(100);
     battle.step([makeCommand({ pressed: [button] }), NONE]);
     for (let i = 0; i < 60; i++) battle.step([NONE, NONE]);
-    assert.equal(b.health, 1000 - kona.moves[button].damage);
+    assert.equal(b.health, balance.health - kona.moves[button].damage);
   }
 });
 

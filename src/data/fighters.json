@@ -346,6 +346,7 @@
   },
   "kona": {
     "name": "코나",
+    "health": 2000,
     "model": "Characters/imagen_kona/imagen_kona.glb",
     "weapons": [],
     "walkSpeed": 2.2,
@@ -359,7 +360,7 @@
         "clip": "kona_attack",
         "clipHitTime": 0.467,
         "startup": 16, "active": 5, "recovery": 26,
-        "damage": 60, "gauge": 5,
+        "damage": 50, "gauge": 5,
         "hitbox": { "x": 0.8, "y": 0.9, "w": 1.1, "h": 0.9 },
         "hitstun": 24, "blockstun": 14,
         "knockback": 5,
@@ -369,7 +370,7 @@
         "clip": "kona_attack2",
         "clipHitTime": 0.533,
         "startup": 30, "active": 5, "recovery": 34,
-        "damage": 100, "gauge": 15,
+        "damage": 90, "gauge": 15,
         "hitbox": { "x": 0.85, "y": 0.9, "w": 1.2, "h": 1.2 },
         "hitstun": 32, "blockstun": 18,
         "knockback": 8,
@@ -403,6 +404,7 @@
   },
   "piyo": {
     "name": "피요",
+    "health": 2200,
     "model": "Characters/imagen_piyo/imagen_piyo.glb",
     "weapons": ["weapon_staff"],
     "walkSpeed": 2.6,
@@ -471,6 +473,7 @@
   },
   "cawcaw": {
     "name": "까마귀 신사",
+    "health": 2000,
     "model": "Characters/imagen_cawcaw/imagen_cawcaw.glb",
     "weapons": ["weapon_cane"],
     "walkSpeed": 3.2,
@@ -509,7 +512,7 @@
         "clip": "cawcaw_attack",
         "clipHitTime": 0.233,
         "startup": 36, "active": 5, "recovery": 36,
-        "damage": 110, "gauge": 15,
+        "damage": 90, "gauge": 15,
         "dash": { "from": 10, "to": 38, "speed": 9 },
         "hitbox": { "x": 0.8, "y": 0.95, "w": 1.2, "h": 1.1 },
         "hitstun": 34, "blockstun": 16,
@@ -529,8 +532,8 @@
       "shadow": {
         "sheet": "swordsman_sword_wave", "size": 1.4, "tint": "#b48cff",
         "endFx": "witch_magic_burst", "endSize": 1.4,
-        "speed": 8, "range": 9, "box": { "w": 0.5, "h": 0.8 },
-        "damage": 65, "gauge": 8, "hitstun": 26, "blockstun": 14,
+        "speed": 8, "range": 6.5, "box": { "w": 0.5, "h": 0.8 },
+        "damage": 50, "gauge": 8, "hitstun": 26, "blockstun": 14,
         "knockback": 5
       }
     },
@@ -550,6 +553,7 @@
   },
   "reindeer": {
     "name": "순록 현자",
+    "health": 2300,
     "model": "Characters/imagen_reindeer/imagen_reindeer.glb",
     "weapons": ["weapon_staff"],
     "walkSpeed": 2.8,
@@ -557,7 +561,7 @@
     "jumpVelocity": 9.5,
     "jumpSpeed": 3.2,
     "hurtbox": { "x": 0, "y": 0.9, "w": 0.8, "h": 1.8 },
-    "rage": { "healthRate": 0.5, "startGauge": 100, "gaugePerSecond": 8 },
+    "rage": { "healthRate": 0.5, "startGauge": 100, "gaugePerSecond": 6 },
     "combos": [
       { "input": ["fwd+H"], "move": "dash_strike" },
       { "input": ["back+H"], "move": "ice_shot" }
@@ -589,7 +593,7 @@
         "clip": "reindeer_attack2",
         "clipHitTime": 0.333,
         "startup": 38, "active": 5, "recovery": 36,
-        "damage": 110, "gauge": 15,
+        "damage": 95, "gauge": 15,
         "dash": { "from": 12, "to": 40, "speed": 8.5 },
         "hitbox": { "x": 0.85, "y": 0.95, "w": 1.3, "h": 1.1 },
         "hitstun": 34, "blockstun": 16,
@@ -622,8 +626,8 @@
     "projectiles": {
       "ice": {
         "sheet": "witch_ice_shard", "size": 1.4, "endFx": "witch_ice_burst", "endSize": 1.8,
-        "speed": 8.5, "range": 9, "box": { "w": 0.6, "h": 0.5 },
-        "damage": 70, "gauge": 8, "hitstun": 26, "blockstun": 14,
+        "speed": 8.5, "range": 6.5, "box": { "w": 0.6, "h": 0.5 },
+        "damage": 55, "gauge": 8, "hitstun": 26, "blockstun": 14,
         "knockback": 5
       },
       "judgement": {
@@ -632,7 +636,7 @@
         "groundFx": { "sheet": "witch_magic_circle", "size": 2.4 },
         "fall": { "height": 6, "lead": 3, "frames": 38, "range": 12 },
         "box": { "w": 2.0, "h": 2.2 },
-        "damage": 130, "hitstun": 36, "blockstun": 18,
+        "damage": 110, "hitstun": 36, "blockstun": 18,
         "knockback": 7, "knockdown": true
       }
     },

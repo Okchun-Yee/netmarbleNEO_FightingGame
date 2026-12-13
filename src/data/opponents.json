@@ -3,7 +3,7 @@
     "fighter": "kona",
     "reactionFrames": 24,
     "preferredDistance": [0.9, 1.5],
-    "attackInterval": [35, 75],
+    "attackInterval": [45, 90],
     "threat": { "guard": 50, "retreat": 10, "jump": 5, "ignore": 35 },
     "counter": { "light": 50, "ignore": 50 },
     "punish": { "light": 55, "heavy": 35, "wait": 10 },
@@ -13,7 +13,7 @@
     "fighter": "piyo",
     "reactionFrames": 19,
     "preferredDistance": [1.2, 2.0],
-    "attackInterval": [28, 60],
+    "attackInterval": [34, 70],
     "skills": {
       "triple": [{ "hold": "toward", "press": "heavy" }]
     },
@@ -28,7 +28,7 @@
     "fighter": "cawcaw",
     "reactionFrames": 14,
     "preferredDistance": [2.6, 4.2],
-    "attackInterval": [22, 48],
+    "attackInterval": [28, 58],
     "skills": {
       "shoot": [{ "hold": "away", "press": "heavy" }],
       "dash": [{ "hold": "toward", "press": "heavy" }],
@@ -45,7 +45,7 @@
     "fighter": "reindeer",
     "reactionFrames": 11,
     "preferredDistance": [1.1, 2.4],
-    "attackInterval": [20, 45],
+    "attackInterval": [26, 55],
     "skills": {
       "shoot": [{ "hold": "away", "press": "heavy" }],
       "dash": [{ "hold": "toward", "press": "heavy" }],
@@ -59,7 +59,7 @@
     "far": { "shoot": 40, "dash": 35, "advance": 25 },
     "rage": {
       "useSpecial": true,
-      "attackInterval": [14, 32]
+      "attackInterval": [18, 40]
     }
   }
 }

@@ -67,7 +67,7 @@ export class Flow {
   // 실제 전투 로직 위에서 단계별로 연습한다. 끝내거나 건너뛰면 다음부터는 자동으로 시작하지 않는다.
   startTutorial() {
     const { fighters, tutorial } = this.data;
-    const dummy = { ...fighters[tutorial.player], name: '허수아비' };
+    const dummy = { ...fighters[tutorial.player], name: '허수아비', health: tutorial.dummyHealth };
     const steps = new Tutorial(tutorial, { player: fighters[tutorial.player], dummy }, this.keyboard);
     this.#show(steps, tutorial.stage, DUMMY_TINT);
     this.tutorial = steps;
