@@ -25,15 +25,23 @@ export class CpuPlayer {
     const foe = battle.fighters[1 - index];
     if (battle.freeze > 0 || battle.isOver) return makeCommand();
 
+    const personality = this.#personalityOf(self);
+    this.executor.personality = personality;
     const context = {
       ...this.contextBuilder.build(self, foe, battle.projectiles),
-      personality: this.personality,
+      personality,
       executor: this.executor,
       memory: this.memory,
       rng: this.rng,
     };
     tree(context);
     return this.executor.command(self, context.seen.x);
+  }
+
+  // 격노한 보스는 일부 수치가 바뀐다.
+  #personalityOf(self) {
+    const { rage } = this.personality;
+    return self.enraged && rage ? { ...this.personality, ...rage } : this.personality;
   }
 
   get label() {

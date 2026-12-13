@@ -38,8 +38,8 @@ export function heavyRisk(fighter, opponent) {
 async function main() {
   const path = new URL('../src/data/fighters.json', import.meta.url);
   const fighters = Object.values(JSON.parse(await readFile(path, 'utf8')));
-  const players = fighters.filter((f) => f.combos.length > 0);
-  const opponents = fighters.filter((f) => f.combos.length === 0);
+  const players = fighters.filter((f) => f.playable);
+  const opponents = fighters.filter((f) => !f.playable);
 
   const rows = {};
   for (const fighter of fighters) {

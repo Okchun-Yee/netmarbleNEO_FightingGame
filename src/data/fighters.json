@@ -1,6 +1,7 @@
 {
   "swordsman": {
     "name": "소드맨",
+    "playable": true,
     "model": "Characters/nino_swordsman/nino_swordsman.glb",
     "weapons": ["weapon_sword", "weapon_shield"],
     "walkSpeed": 3.2,
@@ -152,6 +153,7 @@
     },
     "clips": {
       "idle": { "name": "shield_idle", "loop": true },
+      "win": { "name": "swordsman_victory", "from": 0, "to": 9 },
       "walk": { "name": "swordsman_walk", "loop": true, "speed": 1.4 },
       "jump": { "name": "jump_air", "loop": true },
       "block": { "name": "swordsman_block", "from": 0.6, "to": 1.2 },
@@ -165,6 +167,7 @@
   },
   "witch": {
     "name": "위치",
+    "playable": true,
     "model": "Characters/nino_witch/nino_witch.glb",
     "weapons": ["weapon_staff"],
     "walkSpeed": 2.8,
@@ -331,6 +334,7 @@
     },
     "clips": {
       "idle": { "name": "witch_idle_stand", "loop": true },
+      "win": { "name": "witch_thumbs_up", "from": 0, "to": 9 },
       "walk": { "name": "walk", "loop": true, "speed": 1.4 },
       "jump": { "name": "jump_air", "loop": true },
       "charge": {
@@ -394,6 +398,7 @@
     },
     "clips": {
       "idle": { "name": "kona_idle", "loop": true },
+      "win": { "name": "kona_idle", "loop": true },
       "walk": { "name": "kona_walk", "loop": true },
       "jump": { "name": "kona_run", "loop": true, "speed": 0.5 },
       "block": { "name": "kona_guard", "from": 0, "to": 0.12 },
@@ -403,6 +408,255 @@
       "down": { "name": "kona_death", "from": 0.1, "to": 0.85 },
       "getup": { "name": "kona_death", "from": 0.7, "to": 0.1, "speed": 1.5 },
       "ko": { "name": "kona_death", "from": 0, "to": 0.85 }
+    }
+  },
+  "piyo": {
+    "name": "피요",
+    "model": "Characters/imagen_piyo/imagen_piyo.glb",
+    "weapons": ["weapon_staff"],
+    "walkSpeed": 2.6,
+    "backSpeed": 2.2,
+    "jumpVelocity": 9.5,
+    "jumpSpeed": 3.2,
+    "hurtbox": { "x": 0, "y": 0.88, "w": 0.75, "h": 1.75 },
+    "combos": [{ "input": ["fwd+H"], "move": "triple_thrust" }],
+    "moves": {
+      "light": {
+        "clip": "piyo_attack",
+        "clipHitTime": 0.433,
+        "startup": 15, "active": 4, "recovery": 24,
+        "damage": 55, "gauge": 5,
+        "hitbox": { "x": 0.85, "y": 0.95, "w": 1.2, "h": 0.9 },
+        "hitstun": 22, "blockstun": 13,
+        "knockback": 5,
+        "lunge": 3
+      },
+      "heavy": {
+        "clip": "piyo_attack2",
+        "clipHitTime": 0.567,
+        "startup": 28, "active": 5, "recovery": 32,
+        "damage": 90, "gauge": 15,
+        "hitbox": { "x": 1.05, "y": 1.0, "w": 1.6, "h": 0.6 },
+        "hitstun": 30, "blockstun": 16,
+        "knockback": 7,
+        "lunge": 4,
+        "fx": [{ "frame": 27, "sheet": "swordsman_thrust", "at": [1.3, 1.0], "size": 1.4 }]
+      },
+      "triple_thrust": {
+        "label": "연속 찌르기",
+        "clip": "piyo_attack2",
+        "clipKeys": [[0, 0], [24, 0.567], [30, 0.65], [38, 0.3], [44, 0.567], [50, 0.65], [58, 0.3], [64, 0.567], [104, 1.233]],
+        "startup": 24, "active": 45, "recovery": 36,
+        "damage": 45, "gauge": 5,
+        "hitbox": { "x": 1.1, "y": 1.0, "w": 1.7, "h": 0.6 },
+        "hitstun": 24, "blockstun": 14,
+        "knockback": 2,
+        "dash": { "from": 14, "to": 66, "speed": 1.4 },
+        "hits": [
+          { "frame": 24, "active": 5 },
+          { "frame": 44, "active": 5 },
+          { "frame": 64, "active": 5, "damage": 70, "knockback": 9, "knockdown": true }
+        ],
+        "fx": [
+          { "frame": 23, "sheet": "swordsman_thrust", "at": [1.3, 1.0], "size": 1.4 },
+          { "frame": 43, "sheet": "swordsman_thrust", "at": [1.3, 1.0], "size": 1.4 },
+          { "frame": 63, "sheet": "swordsman_thrust", "at": [1.4, 1.0], "size": 1.8 }
+        ]
+      }
+    },
+    "clips": {
+      "idle": { "name": "piyo_idle", "loop": true },
+      "win": { "name": "piyo_idle", "loop": true },
+      "walk": { "name": "piyo_walk", "loop": true },
+      "jump": { "name": "piyo_run", "loop": true, "speed": 0.5 },
+      "block": { "name": "piyo_guard", "from": 0, "to": 0.12 },
+      "blockstun": { "name": "piyo_guard", "from": 0.06, "to": 0.12 },
+      "hitstun": { "name": "piyo_hit", "from": 0.05, "to": 0.35, "speed": 0.6 },
+      "parried": { "name": "piyo_hit", "from": 0.05, "to": 0.35, "speed": 0.4 },
+      "down": { "name": "piyo_death", "from": 0.1, "to": 1.1, "speed": 1.3 },
+      "getup": { "name": "piyo_death", "from": 0.8, "to": 0.1, "speed": 2 },
+      "ko": { "name": "piyo_death", "from": 0, "to": 1.1 }
+    }
+  },
+  "cawcaw": {
+    "name": "까마귀 신사",
+    "model": "Characters/imagen_cawcaw/imagen_cawcaw.glb",
+    "weapons": ["weapon_cane"],
+    "walkSpeed": 3.2,
+    "backSpeed": 2.8,
+    "jumpVelocity": 10,
+    "jumpSpeed": 3.8,
+    "hurtbox": { "x": 0, "y": 0.88, "w": 0.75, "h": 1.75 },
+    "combos": [
+      { "input": ["fwd+H"], "move": "dash_strike" },
+      { "input": ["back+H"], "move": "feather_shot" }
+    ],
+    "moves": {
+      "light": {
+        "clip": "cawcaw_attack",
+        "clipHitTime": 0.233,
+        "startup": 11, "active": 4, "recovery": 22,
+        "damage": 50, "gauge": 5,
+        "hitbox": { "x": 0.85, "y": 0.95, "w": 1.2, "h": 0.9 },
+        "hitstun": 22, "blockstun": 12,
+        "knockback": 5,
+        "lunge": 3
+      },
+      "heavy": {
+        "clip": "cawcaw_attack2",
+        "clipHitTime": 0.1,
+        "startup": 24, "active": 5, "recovery": 30,
+        "damage": 90, "gauge": 15,
+        "hitbox": { "x": 0.95, "y": 1.0, "w": 1.4, "h": 1.0 },
+        "hitstun": 30, "blockstun": 16,
+        "knockback": 8,
+        "lunge": 4
+      },
+      "dash_strike": {
+        "label": "돌진",
+        "prelude": { "clip": "cawcaw_run", "frames": 28, "speed": 1.6 },
+        "clip": "cawcaw_attack",
+        "clipHitTime": 0.233,
+        "startup": 36, "active": 5, "recovery": 36,
+        "damage": 110, "gauge": 15,
+        "dash": { "from": 10, "to": 38, "speed": 9 },
+        "hitbox": { "x": 0.8, "y": 0.95, "w": 1.2, "h": 1.1 },
+        "hitstun": 34, "blockstun": 16,
+        "knockback": 9, "knockdown": true,
+        "fx": [{ "frame": 10, "sheet": "dust_puff", "at": [-0.3, 0.4], "size": 1.4 }]
+      },
+      "feather_shot": {
+        "label": "그림자 깃털",
+        "clip": "cawcaw_skill",
+        "clipHitTime": 0.267,
+        "startup": 24, "active": 2, "recovery": 32,
+        "spawns": [{ "frame": 24, "id": "shadow", "at": [0.7, 1.05] }],
+        "fx": [{ "frame": 6, "sheet": "witch_cast_glow", "at": [0.6, 1.1], "size": 1.0, "frames": 18 }]
+      }
+    },
+    "projectiles": {
+      "shadow": {
+        "sheet": "swordsman_sword_wave", "size": 1.4, "tint": "#b48cff",
+        "endFx": "witch_magic_burst", "endSize": 1.4,
+        "speed": 8, "range": 9, "box": { "w": 0.5, "h": 0.8 },
+        "damage": 65, "gauge": 8, "hitstun": 26, "blockstun": 14,
+        "knockback": 5
+      }
+    },
+    "clips": {
+      "idle": { "name": "cawcaw_idle", "loop": true },
+      "win": { "name": "cawcaw_idle", "loop": true },
+      "walk": { "name": "cawcaw_walk", "loop": true },
+      "jump": { "name": "cawcaw_run", "loop": true, "speed": 0.5 },
+      "block": { "name": "cawcaw_guard", "from": 0, "to": 0.12 },
+      "blockstun": { "name": "cawcaw_guard", "from": 0.06, "to": 0.12 },
+      "hitstun": { "name": "cawcaw_hit", "from": 0.05, "to": 0.3, "speed": 0.6 },
+      "parried": { "name": "cawcaw_hit", "from": 0.05, "to": 0.3, "speed": 0.4 },
+      "down": { "name": "cawcaw_death", "from": 0.1, "to": 1.3, "speed": 1.3 },
+      "getup": { "name": "cawcaw_death", "from": 0.9, "to": 0.1, "speed": 2 },
+      "ko": { "name": "cawcaw_death", "from": 0, "to": 1.3 }
+    }
+  },
+  "reindeer": {
+    "name": "순록 현자",
+    "model": "Characters/imagen_reindeer/imagen_reindeer.glb",
+    "weapons": ["weapon_staff"],
+    "walkSpeed": 2.8,
+    "backSpeed": 2.4,
+    "jumpVelocity": 9.5,
+    "jumpSpeed": 3.2,
+    "hurtbox": { "x": 0, "y": 0.9, "w": 0.8, "h": 1.8 },
+    "rage": { "healthRate": 0.5, "startGauge": 100, "gaugePerSecond": 8 },
+    "combos": [
+      { "input": ["fwd+H"], "move": "dash_strike" },
+      { "input": ["back+H"], "move": "ice_shot" }
+    ],
+    "moves": {
+      "light": {
+        "clip": "reindeer_attack2",
+        "clipHitTime": 0.333,
+        "startup": 13, "active": 4, "recovery": 22,
+        "damage": 60, "gauge": 5,
+        "hitbox": { "x": 0.9, "y": 0.95, "w": 1.3, "h": 0.9 },
+        "hitstun": 22, "blockstun": 12,
+        "knockback": 5,
+        "lunge": 3
+      },
+      "heavy": {
+        "clip": "reindeer_attack",
+        "clipHitTime": 0.767,
+        "startup": 28, "active": 5, "recovery": 32,
+        "damage": 110, "gauge": 15,
+        "hitbox": { "x": 1.0, "y": 1.0, "w": 1.5, "h": 1.4 },
+        "hitstun": 32, "blockstun": 17,
+        "knockback": 9, "knockdown": true,
+        "lunge": 4
+      },
+      "dash_strike": {
+        "label": "돌진",
+        "prelude": { "clip": "reindeer_run", "frames": 26, "speed": 1 },
+        "clip": "reindeer_attack2",
+        "clipHitTime": 0.333,
+        "startup": 38, "active": 5, "recovery": 36,
+        "damage": 110, "gauge": 15,
+        "dash": { "from": 12, "to": 40, "speed": 8.5 },
+        "hitbox": { "x": 0.85, "y": 0.95, "w": 1.3, "h": 1.1 },
+        "hitstun": 34, "blockstun": 16,
+        "knockback": 9, "knockdown": true,
+        "fx": [{ "frame": 12, "sheet": "dust_puff", "at": [-0.3, 0.4], "size": 1.4 }]
+      },
+      "ice_shot": {
+        "label": "얼음 창",
+        "clip": "reindeer_attack2",
+        "clipHitTime": 0.333,
+        "startup": 24, "active": 2, "recovery": 32,
+        "spawns": [{ "frame": 24, "id": "ice", "at": [0.8, 1.05] }],
+        "fx": [{ "frame": 4, "sheet": "witch_magic_circle", "at": [0, 0], "size": 2.2, "flat": true, "frames": 34 }]
+      },
+      "special": {
+        "label": "현자의 심판",
+        "clip": "reindeer_skill",
+        "clipHitTime": 0.133,
+        "startup": 16, "active": 70, "recovery": 50,
+        "invulnerable": 24,
+        "cutin": "Icons/Thumbnail_imagen/순록현자_Reindeersage.webp",
+        "spawns": [
+          { "frame": 16, "id": "judgement" },
+          { "frame": 48, "id": "judgement" },
+          { "frame": 80, "id": "judgement" }
+        ],
+        "fx": [{ "frame": 0, "sheet": "swordsman_charge_aura", "at": [0, 1.0], "size": 2.8, "frames": 86 }]
+      }
+    },
+    "projectiles": {
+      "ice": {
+        "sheet": "witch_ice_shard", "size": 1.4, "endFx": "witch_ice_burst", "endSize": 1.8,
+        "speed": 8.5, "range": 9, "box": { "w": 0.6, "h": 0.5 },
+        "damage": 70, "gauge": 8, "hitstun": 26, "blockstun": 14,
+        "knockback": 5
+      },
+      "judgement": {
+        "sheet": "witch_meteor", "spriteAngle": -40, "size": 2.6,
+        "endFx": "witch_fire_burst", "endSize": 3.0,
+        "groundFx": { "sheet": "witch_magic_circle", "size": 2.4 },
+        "fall": { "height": 6, "lead": 3, "frames": 38, "range": 12 },
+        "box": { "w": 2.0, "h": 2.2 },
+        "damage": 130, "hitstun": 36, "blockstun": 18,
+        "knockback": 7, "knockdown": true
+      }
+    },
+    "clips": {
+      "idle": { "name": "reindeer_idle", "loop": true },
+      "win": { "name": "reindeer_idle", "loop": true },
+      "walk": { "name": "reindeer_walk", "loop": true },
+      "jump": { "name": "reindeer_run", "loop": true, "speed": 0.5 },
+      "block": { "name": "reindeer_guard", "from": 0, "to": 0.12 },
+      "blockstun": { "name": "reindeer_guard", "from": 0.06, "to": 0.12 },
+      "hitstun": { "name": "reindeer_hit", "from": 0.05, "to": 0.35, "speed": 0.6 },
+      "parried": { "name": "reindeer_hit", "from": 0.05, "to": 0.35, "speed": 0.4 },
+      "down": { "name": "reindeer_death", "from": 0.1, "to": 1.5, "speed": 1.3 },
+      "getup": { "name": "reindeer_death", "from": 1.0, "to": 0.1, "speed": 2 },
+      "ko": { "name": "reindeer_death", "from": 0, "to": 1.5 }
     }
   }
 }

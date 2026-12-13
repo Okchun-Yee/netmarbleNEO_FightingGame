@@ -14,9 +14,19 @@ const ACTIONS = {
   retreat: act('retreat'),
   jump: act('jump'),
   wait: act('wait'),
+  advance: act('advance'),
   ignore: () => false,
 };
 
+// 공통 행동이 아닌 이름은 상대마다 다른 고유 기술(personality.skills)이다.
+const choose = (situation) =>
+  weightedRandom(
+    (c) => c.personality[situation],
+    (name) => ACTIONS[name] ?? action(({ executor }) => executor.skill(name)),
+  );
+
+const isFar = ({ personality: { farDistance }, distance }) =>
+  Boolean(farDistance) && distance >= farDistance[0] && distance <= farDistance[1];
 const isNewThreat = condition((c) => c.threat !== null && c.threat !== c.memory.threat);
 const isNewCounter = condition((c) => c.counter !== null && c.counter !== c.memory.counter);
 const rememberCounter = action((c) => (c.memory.counter = c.counter));
@@ -30,11 +40,11 @@ export const tree = selector(
   sequence(
     isNewCounter,
     rememberCounter,
-    weightedRandom((c) => c.personality.counter, ACTIONS),
+    choose('counter'),
   ),
 
   // 2. 위협 대응: 같은 공격에는 한 번만 판단한다.
-  sequence(isNewThreat, rememberThreat, weightedRandom((c) => c.personality.threat, ACTIONS)),
+  sequence(isNewThreat, rememberThreat, choose('threat')),
 
   // 이미 정한 행동이 있으면 끝날 때까지 이어 간다.
   condition((c) => c.executor.busy),
@@ -42,7 +52,19 @@ export const tree = selector(
   // 3. 기회 공격: 상대가 굳어 있고 닿는 거리면 공격 간격을 기다리지 않는다.
   sequence(
     condition((c) => c.foeOpen && c.inRange('light')),
-    weightedRandom((c) => c.personality.punish, ACTIONS),
+    choose('punish'),
+  ),
+
+  // 게이지가 차면 필살기를 쓴다 (쓰는 상대만).
+  sequence(
+    condition((c) => c.personality.useSpecial && c.self.gaugeFull && !c.foeDown),
+    attack('special'),
+  ),
+
+  // 멀리서 쓰는 고유 기술이 있는 상대는 다가가기 전에 먼저 고른다.
+  sequence(
+    condition((c) => !c.foeDown && c.executor.canAttack && isFar(c)),
+    choose('far'),
   ),
 
   // 4. 거리 조절. 쓰러진 상대에게는 붙지 않고 기다린다.
@@ -50,12 +72,15 @@ export const tree = selector(
     condition((c) => !c.foeDown && c.distance > c.personality.preferredDistance[1]),
     act('approach'),
   ),
-  sequence(condition((c) => c.distance < c.personality.preferredDistance[0]), act('retreat')),
+  sequence(
+    condition((c) => c.distance < c.personality.preferredDistance[0] && !c.cornered),
+    act('retreat'),
+  ),
 
   // 5. 견제
   sequence(
     condition((c) => !c.foeDown && c.executor.canAttack && c.inRange('light')),
-    weightedRandom((c) => c.personality.neutral, ACTIONS),
+    choose('neutral'),
   ),
 
   // 6. 대기

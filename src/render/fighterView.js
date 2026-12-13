@@ -56,7 +56,12 @@ export class FighterView {
 
     const { move, landedAt } = fighter;
     const landed = landedAt !== null;
-    const spec = landed ? move.landClip : move ? { name: move.clip } : this.data.clips[fighter.state];
+    const prelude = move?.prelude && frame < move.prelude.frames ? move.prelude : null;
+    const spec = landed
+      ? move.landClip
+      : move
+        ? { name: (prelude ?? move).clip }
+        : this.data.clips[fighter.state];
     const newMove = move && fighter.actionId !== this.#actionId;
     if (spec.name !== this.#current?.name || newMove) this.#play(spec.name);
     this.#actionId = fighter.actionId;
@@ -90,11 +95,14 @@ export class FighterView {
     const [{ duration }] = this.clips.get(spec.name);
 
     if (fighter?.move) {
-      const { startup, clipHitTime, clipSpeed = 1, clipLoop } = fighter.move;
+      const { startup, clipHitTime, clipSpeed = 1, clipLoop, clipKeys, prelude } = fighter.move;
       if (clipLoop) return (frame * STEP) % duration;
+      if (clipKeys) return Math.min(interpolate(clipKeys, frame), duration);
+      const begin = prelude?.frames ?? 0; // 앞 동작(돌진 달리기 등)이 끝난 뒤부터 센다.
+      if (frame < begin) return (frame * STEP * (prelude.speed ?? 1)) % duration;
       const time =
         frame < startup
-          ? (frame / startup) * clipHitTime
+          ? ((frame - begin) / (startup - begin)) * clipHitTime
           : clipHitTime + (frame - startup) * STEP * clipSpeed;
       return Math.min(time, duration);
     }
@@ -113,6 +121,14 @@ export class FighterView {
   }
 }
 
+// keys: [[프레임, 동작 시간(초)], ...]. 같은 동작을 되감아 여러 번 찌르는 기술에 쓴다.
+function interpolate(keys, frame) {
+  const next = keys.findIndex(([at]) => at > frame);
+  if (next < 0) return keys.at(-1)[1];
+  const [[f0, t0], [f1, t1]] = [keys[next - 1], keys[next]];
+  return THREE.MathUtils.mapLinear(frame, f0, f1, t0, t1);
+}
+
 // 공중 시전처럼 떠 있는 연출. 발동 중에 떠오르고 경직의 앞 절반 동안 내려온다. 판정 위치는 그대로다.
 function liftHeight(move, frame) {
   if (!move?.lift) return 0;
@@ -124,7 +140,9 @@ function liftHeight(move, frame) {
 
 function usedClips({ moves, clips }) {
   const names = [
-    ...Object.values(moves).flatMap(({ clip, landClip }) => (landClip ? [clip, landClip.name] : [clip])),
+    ...Object.values(moves).flatMap(({ clip, landClip, prelude }) =>
+      [clip, landClip?.name, prelude?.clip].filter(Boolean),
+    ),
     ...Object.values(clips).map((clip) => clip.name),
   ];
   return [...new Set(names)];

@@ -15,6 +15,6 @@ export const action = (run) => (context) => {
 };
 
 // 가중치에 따라 하나를 골라 실행한다. 같은 상황에서도 행동이 기계적으로 반복되지 않게 한다.
-// weights(context)는 { 이름: 가중치 }, children은 { 이름: 노드 }
-export const weightedRandom = (weights, children) => (context) =>
-  children[context.rng.weighted(weights(context))](context);
+// weights(context)는 { 이름: 가중치 }, childOf(이름)은 그 행동의 노드
+export const weightedRandom = (weights, childOf) => (context) =>
+  childOf(context.rng.weighted(weights(context)))(context);

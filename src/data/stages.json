@@ -1,0 +1,29 @@
+{
+  "evermore": {
+    "name": "에버모어 성길",
+    "model": "Maps/evermore_side/map_evermore_side.glb",
+    "origin": [93, 9, 12.5],
+    "sky": "#8ecbf2"
+  },
+  "sands": {
+    "name": "시머링 샌즈 유적길",
+    "model": "Maps/sands_side/map_sands_side.glb",
+    "origin": [98, 10, 12.5],
+    "sky": "#f3cf96"
+  },
+  "witch": {
+    "name": "마녀의 숲 밤길",
+    "model": "Maps/witch_side/map_witch_side.glb",
+    "origin": [107, 11, 12.5],
+    "sky": "#1a1c3a",
+    "motes": { "color": "#d8ff9a", "count": 24, "rise": 0.1 }
+  },
+  "witch_boss": {
+    "name": "마녀의 숲 깊은 곳",
+    "model": "Maps/witch_side/map_witch_side.glb",
+    "origin": [184, 9, 12.5],
+    "sky": "#2a0f2e",
+    "tint": "#d9a0c8",
+    "motes": { "color": "#ff9ae0", "count": 60, "rise": 0.5 }
+  }
+}

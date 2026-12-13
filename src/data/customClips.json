@@ -420,5 +420,71 @@
         }
       }
     ]
+  },
+  "piyo_guard": {
+    "base": "piyo_idle",
+    "duration": 0.3,
+    "keys": [
+      {
+        "time": 0.12,
+        "height": -0.1,
+        "bones": {
+          "Hips": [24, 0, 0],
+          "Head": [4, 0, 0],
+          "LeftArm": [-75, 0, -90],
+          "LeftForeArm": [0, -110, 0],
+          "RightArm": [-75, 0, 90],
+          "RightForeArm": [0, 110, 0],
+          "LeftUpLeg": [-62, 0, 0],
+          "LeftLeg": [72, 0, 0],
+          "RightUpLeg": [-36, 0, 0],
+          "RightLeg": [58, 0, 0]
+        }
+      }
+    ]
+  },
+  "cawcaw_guard": {
+    "base": "cawcaw_idle",
+    "duration": 0.3,
+    "keys": [
+      {
+        "time": 0.12,
+        "height": -0.1,
+        "bones": {
+          "Hips": [24, 0, 0],
+          "Head": [4, 0, 0],
+          "LeftArm": [-75, 0, -90],
+          "LeftForeArm": [0, -110, 0],
+          "RightArm": [-75, 0, 90],
+          "RightForeArm": [0, 110, 0],
+          "LeftUpLeg": [-62, 0, 0],
+          "LeftLeg": [72, 0, 0],
+          "RightUpLeg": [-36, 0, 0],
+          "RightLeg": [58, 0, 0]
+        }
+      }
+    ]
+  },
+  "reindeer_guard": {
+    "base": "reindeer_idle",
+    "duration": 0.3,
+    "keys": [
+      {
+        "time": 0.12,
+        "height": -0.1,
+        "bones": {
+          "Hips": [24, 0, 0],
+          "Head": [4, 0, 0],
+          "LeftArm": [-75, 0, -90],
+          "LeftForeArm": [0, -110, 0],
+          "RightArm": [-75, 0, 90],
+          "RightForeArm": [0, 110, 0],
+          "LeftUpLeg": [-62, 0, 0],
+          "LeftLeg": [72, 0, 0],
+          "RightUpLeg": [-36, 0, 0],
+          "RightLeg": [58, 0, 0]
+        }
+      }
+    ]
   }
 }

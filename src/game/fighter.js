@@ -19,6 +19,7 @@ export class Fighter {
     this.facing = facing; // 1: 오른쪽, -1: 왼쪽
     this.health = balance.health;
     this.gauge = 0;
+    this.enraged = false; // 보스가 격노한 상태인지
     this.stunFrames = 0;
     this.charge = null; // 'charge' 상태에서 모으는 중인 { button, combo }
     this.blockPress = -Infinity; // 막기를 마지막으로 누른 프레임

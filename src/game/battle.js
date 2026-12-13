@@ -18,8 +18,9 @@ export class Battle {
   reset() {
     this.frame = 0;
     this.freeze = 0; // 특수공격 컷인 때문에 멈춰 있을 남은 프레임
+    this.finished = false; // 승패가 정해져 더는 맞지 않는지 (Round가 정한다)
     this.projectiles = [];
-    this.events = []; // 이번 프레임에 일어난 일 (hit, block, parry, spawn, vanish, special)
+    this.events = []; // 이번 프레임에 일어난 일 (hit, block, parry, spawn, vanish, special, rage)
     this.fighters[0].reset(-stage.startDistance / 2, 1);
     this.fighters[1].reset(stage.startDistance / 2, -1);
   }
@@ -50,8 +51,11 @@ export class Battle {
     for (const projectile of this.projectiles) projectile.step();
     this.#spawn(a, b);
     this.#spawn(b, a);
-    this.events.push(...resolveHits(this.fighters, this.projectiles, this.frame));
+    if (!this.finished) {
+      this.events.push(...resolveHits(this.fighters, this.projectiles, this.frame));
+    }
     this.#removeProjectiles();
+    this.fighters.forEach((fighter) => this.#updateRage(fighter));
 
     for (const fighter of this.fighters) {
       if (fighter.move?.cutin && fighter.stateFrame === 0) {
@@ -59,6 +63,18 @@ export class Battle {
         this.events.push({ type: 'special', fighter });
       }
     }
+  }
+
+  // 보스는 체력이 줄면 격노해서 맞히지 않아도 게이지가 차오른다.
+  #updateRage(fighter) {
+    const { rage } = fighter.data;
+    if (!rage || fighter.state === 'ko') return;
+    if (!fighter.enraged && fighter.health <= balance.health * rage.healthRate) {
+      fighter.enraged = true;
+      fighter.addGauge(rage.startGauge);
+      this.events.push({ type: 'rage', fighter });
+    }
+    if (fighter.enraged) fighter.addGauge(rage.gaugePerSecond * STEP);
   }
 
   #spawn(fighter, opponent) {

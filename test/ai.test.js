@@ -37,7 +37,7 @@ test('BT 노드: selector는 첫 성공에서, sequence는 첫 실패에서 멈�
   assert.equal(selector(sequence(act('a'), no, act('b')), act('c'), act('d'))({}), true);
   assert.deepEqual(log, ['a', 'c']);
   assert.equal(selector(no, no)({}), false);
-  const pick = weightedRandom(() => ({ x: 1, y: 0 }), { x: act('x'), y: act('y') });
+  const pick = weightedRandom(() => ({ x: 1, y: 0 }), (name) => ({ x: act('x'), y: act('y') })[name]);
   pick({ rng: new Rng(1) });
   assert.equal(log.at(-1), 'x');
 });
