@@ -16,12 +16,13 @@ export function resolveHits(fighters, projectiles, frame) {
   for (const attacker of fighters) {
     const current = currentHit(attacker);
     if (!current || current.connected) continue;
-    strikes.push({ ...current, attacker, defender: opponentOf(attacker), facing: attacker.facing });
+    const { facing, moveId } = attacker; // 서로 때리면 적용하는 도중에 기술이 끊기므로 지금 적어 둔다.
+    strikes.push({ ...current, attacker, defender: opponentOf(attacker), facing, moveId });
   }
   for (const projectile of projectiles) {
-    const { box, data, owner, facing } = projectile;
+    const { box, data, owner, facing, moveId } = projectile;
     if (!box) continue;
-    strikes.push({ box, hit: data, attacker: owner, defender: opponentOf(owner), facing, projectile });
+    strikes.push({ box, hit: data, attacker: owner, defender: opponentOf(owner), facing, moveId, projectile });
   }
   return strikes
     .filter(({ box, defender }) => {
@@ -48,9 +49,8 @@ function judge(strike, frame) {
 }
 
 function applyHit(strike, frame) {
-  const { attacker, defender, hit, index, projectile } = strike;
+  const { attacker, defender, hit, index, moveId, projectile } = strike;
   const type = judge(strike, frame);
-  const { moveId } = projectile ?? attacker;
   const rate = { hit: 1, block: balance.blockDamageRate, break: balance.guardBreakDamageRate, parry: 0 }[type];
   const damage = Math.round(hit.damage * attacker.damageRate * rate);
 

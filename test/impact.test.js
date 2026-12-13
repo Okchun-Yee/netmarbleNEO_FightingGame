@@ -63,6 +63,19 @@ test('투사체는 쏜 뒤에 다른 행동을 해도 쏜 기술의 색으로 �
   assert.equal(event.moveId, 'heavy');
 });
 
+test('같은 프레임에 서로 때려도 양쪽 모두 자기 기술의 색으로 나온다', () => {
+  const battle = new Battle(fighters.swordsman, fighters.swordsman);
+  const [a, b] = battle.fighters;
+  a.reset(-0.5, 1);
+  b.reset(0.5, -1);
+  let hits = [];
+  for (let i = 0; i < 60 && !hits.length; i++) {
+    battle.step([0, 1].map(() => (i === 0 ? makeCommand({ pressed: ['light'] }) : NONE)));
+    hits = battle.events.filter((e) => e.damage > 0);
+  }
+  assert.deepEqual(hits.map((e) => [e.moveId, impactOf(e, a).color]), [['light', 'white'], ['light', 'white']]);
+});
+
 test('피격이 타격보다 더 흔들리고, 카메라는 맞았을 때만 다가간다', () => {
   const { event, a, b } = strike(fighters.swordsman, 'heavy');
   const dealt = impactOf(event, a);
