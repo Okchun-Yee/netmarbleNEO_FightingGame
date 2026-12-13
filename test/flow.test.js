@@ -28,13 +28,15 @@ function setup({ firstRun = false, save = { tutorial: true } } = {}) {
   const speech = { update() {} };
   const matchView = { start() {}, observe() {}, render() {} };
   const keyboard = { command: () => makeCommand(), reset() {} };
+  const played = [];
+  const sound = { play: (id) => played.push(id), toggleMute: () => played.push('mute') };
   const flow = new Flow(
     { fighters, opponents, players, rounds, challenge, stages, tutorial },
-    { matchView, hud: {}, menu, screens, pauseScreen, tutorialPanel, speech },
+    { matchView, hud: {}, menu, screens, pauseScreen, tutorialPanel, speech, sound },
     keyboard,
   );
   flow.showTitle();
-  return { flow, shown, listeners, readSave: () => JSON.parse(saved.get('project-f')) };
+  return { flow, shown, listeners, played, readSave: () => JSON.parse(saved.get('project-f')) };
 }
 
 function knockOut(flow, side) {
@@ -279,4 +281,21 @@ test('데이터: 싸우는 캐릭터마다 판 사이 대사와 초상이 있다
 
 test('콤보 목록: 입력을 실제 키 이름으로 보여 준다', () => {
   assert.deepEqual(['L', 'back+H', 'fwd+H', 'hold:L', 'parry'].map(keyOf), ['Z', '뒤 + X', '앞 + X', 'Z 길게', '패링']);
+});
+
+test('소리: 타이틀 뒤의 시범 대전은 조용하고, 결과와 해제 알림에는 소리가 난다', () => {
+  const { flow, shown, played, listeners } = setup();
+  for (let i = 0; i < 900; i++) flow.step();
+  assert.deepEqual(played, []);
+  clearStory(flow, shown);
+  assert.equal(played.filter((id) => id === 'win').length, rounds.length);
+  for (const id of ['start', 'ko', 'talk']) assert.ok(played.includes(id), id);
+  shown.choices.title();
+  assert.equal(played.at(-1), 'unlock');
+  flow.startCampaign('witch');
+  shown.choices.start();
+  playRound(flow, 0);
+  assert.equal(played.at(-1), 'lose');
+  listeners.keydown({ code: 'KeyM' });
+  assert.equal(played.at(-1), 'mute');
 });

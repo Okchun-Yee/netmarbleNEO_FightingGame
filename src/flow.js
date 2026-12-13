@@ -1,3 +1,4 @@
+import { BattleSounds } from './audio/battleSounds.js';
 import { loadSave, writeSave } from './core/save.js';
 import { Battle } from './game/battle.js';
 import { Campaign } from './game/campaign.js';
@@ -17,17 +18,19 @@ const pick = (list) => list[Math.floor(Math.random() * list.length)];
 //   fight  대전 중 (튜토리얼 포함)
 //   paused 일시정지
 export class Flow {
+  #battleSounds = new BattleSounds();
   losses = {}; // 상대별로 연속해서 진 횟수. 많이 질수록 공략을 더 자세히 알려 준다.
 
   // data: { fighters, opponents, players, rounds, challenge, stages, tutorial }
-  // view: { matchView, hud, menu, screens, pauseScreen, tutorialPanel, speech }
+  // view: { matchView, hud, menu, screens, pauseScreen, tutorialPanel, speech, sound }
   constructor(data, view, keyboard) {
     Object.assign(this, view);
     this.data = data;
     this.keyboard = keyboard;
     addEventListener('keydown', (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
-      if (this.menu.isOpen) this.menu.onKey(event);
+      if (event.code === 'KeyM' && !event.repeat) this.sound.toggleMute();
+      else if (this.menu.isOpen) this.menu.onKey(event);
       else if (event.repeat) return;
       else if (event.code === 'Escape') this.pause();
       else if (event.code === 'Enter' && this.mode === 'fight') this.tutorial?.next();
@@ -85,6 +88,7 @@ export class Flow {
     this.mode = 'wait';
     this.hud.visible = false;
     this.tutorialPanel.hide();
+    this.sound.play('goal');
     this.screens.tutorialDone({ next: () => this.#select(), title: () => this.showTitle() });
   }
 
@@ -161,10 +165,17 @@ export class Flow {
     if (this.tutorial) return this.#stepTutorial();
     this.round.step();
     this.matchView.observe();
+    this.#playSounds();
     if (this.mode === 'fight' && this.round.phase === 'fight') this.campaign.frames++;
     if (this.round.phase !== 'done') return;
     if (this.mode === 'demo') this.#startDemo();
     else this.#finishRound();
+  }
+
+  // 타이틀 뒤에서 싸우는 CPU들은 소리를 내지 않는다.
+  #playSounds() {
+    if (this.mode !== 'fight') return;
+    for (const id of this.#battleSounds.observe(this.round)) this.sound.play(id);
   }
 
   // 마지막 실전 단계에서는 화면에 보이는 대전이 진짜 라운드로 바뀐다.
@@ -172,6 +183,7 @@ export class Flow {
     this.tutorial.step();
     this.round = this.matchView.round = this.tutorial.round;
     this.matchView.observe();
+    this.#playSounds();
     if (this.tutorial.finished) this.#finishTutorial();
   }
 
@@ -185,6 +197,7 @@ export class Flow {
     const won = round.winner === 0;
     this.losses[beaten.opponent] = won ? 0 : (this.losses[beaten.opponent] ?? 0) + 1;
     campaign.finishRound(won);
+    this.sound.play(won ? 'win' : 'lose');
     const retry = () => {
       campaign.retry();
       this.#introduce();
@@ -199,12 +212,14 @@ export class Flow {
   #unlockChallenge() {
     if (loadSave().challengeUnlocked) return null;
     writeSave({ challengeUnlocked: true });
-    return () =>
+    return () => {
+      this.sound.play('unlock');
       this.screens.invitation({
         challenge: this.data.challenge,
         accept: () => this.#select({ challenge: true }),
         title: () => this.showTitle(1),
       });
+    };
   }
 
   // 캐릭터별로 가장 빨리 깬 시간(프레임)을 남긴다.

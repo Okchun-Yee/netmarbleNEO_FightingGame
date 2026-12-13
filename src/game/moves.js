@@ -57,6 +57,9 @@ function hitsOf(move) {
   return move.hitbox ? [{ ...move, frame: move.startup }] : [];
 }
 
+// 근접 판정이 나오는 프레임들
+export const hitFrames = (move) => hitsOf(move).map(({ frame }) => frame);
+
 // 지금 나와 있는 타격 { hit, index, box }. 이미 맞힌 타격은 connected가 true다.
 export function currentHit(fighter) {
   if (fighter.movePhase !== 'active') return null;

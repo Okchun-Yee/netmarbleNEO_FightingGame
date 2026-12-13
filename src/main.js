@@ -8,6 +8,7 @@ import resourceList from './data/resources.json' with { type: 'json' };
 import rounds from './data/rounds.json' with { type: 'json' };
 import stages from './data/stages.json' with { type: 'json' };
 import tutorial from './data/tutorial.json' with { type: 'json' };
+import { SoundPlayer } from './audio/soundPlayer.js';
 import { Keyboard } from './core/input.js';
 import { Loop } from './core/loop.js';
 import { Flow } from './flow.js';
@@ -17,7 +18,7 @@ import { DamageNumbers, loadGlyphs } from './render/damageNumbers.js';
 import { DebugView } from './render/debugView.js';
 import { MarkerView } from './render/marker.js';
 import { MatchView } from './render/matchView.js';
-import { loadImage, loadModel } from './render/resources.js';
+import { loadBytes, loadImage, loadModel } from './render/resources.js';
 import { SceneView } from './render/scene.js';
 import { StageView } from './render/stage.js';
 import { loadSheets, VfxView } from './render/vfx.js';
@@ -28,6 +29,7 @@ import { PauseScreen } from './ui/pause.js';
 import { Screens } from './ui/screens.js';
 import { Speech } from './ui/speech.js';
 import { TutorialPanel } from './ui/tutorialPanel.js';
+import { MutedBadge } from './ui/volume.js';
 
 const NUMBER_SHEET = 'damage_numbers'; // 이펙트가 아니라 글자를 모아 둔 시트
 
@@ -37,9 +39,11 @@ const loading = document.querySelector('#loading');
 async function loadAll() {
   const models = new Map();
   const images = new Map();
+  const soundFiles = new Map();
   const tasks = resourceList.flatMap((path) => {
     if (path.endsWith('.glb')) return [loadModel(path).then((model) => models.set(path, model))];
     if (path.endsWith('.webp')) return [loadImage(path).then((image) => images.set(path, image))];
+    if (path.endsWith('.wav')) return [loadBytes(path).then((bytes) => soundFiles.set(path.split('/').at(-1).slice(0, -'.wav'.length), bytes))];
     return [];
   });
   const sheetNames = resourceList
@@ -55,10 +59,12 @@ async function loadAll() {
     task.then(() => loading.style.setProperty('--done', `${(++finished / tasks.length) * 100}%`), () => {});
   }
   await Promise.all(tasks);
-  return { models, images, sheets: await sheets, glyphs: await glyphs };
+  const sound = new SoundPlayer();
+  await sound.load(soundFiles);
+  return { models, images, sound, sheets: await sheets, glyphs: await glyphs };
 }
 
-function start({ models, images, sheets, glyphs }) {
+function start({ models, images, sound, sheets, glyphs }) {
   const portraits = {};
   for (const { name, moves } of Object.values(fighters)) {
     if (moves.special?.cutin) portraits[name] = images.get(moves.special.cutin).cloneNode();
@@ -79,7 +85,7 @@ function start({ models, images, sheets, glyphs }) {
     models,
   );
   const speech = new Speech(lines, images, fighters);
-  const menu = new Menu();
+  const menu = new Menu(sound);
   const flow = new Flow(
     { fighters, opponents, players, rounds, challenge, stages, tutorial },
     {
@@ -87,19 +93,22 @@ function start({ models, images, sheets, glyphs }) {
       hud,
       menu,
       screens: new Screens(menu, images, fighters, players, challenge),
-      pauseScreen: new PauseScreen(menu, fighters, players),
+      pauseScreen: new PauseScreen(menu, fighters, players, sound),
       tutorialPanel: new TutorialPanel(),
       speech,
+      sound,
     },
     new Keyboard(),
   );
   // 디버그 표시와 치트 키는 개발 서버에만 있다. __DEV__는 tools/build.mjs가 정한다.
   const debugView = __DEV__ ? new DebugView(scene.scene) : null;
+  const mutedBadge = new MutedBadge();
   const loop = new Loop(
     () => flow.step(),
     (alpha, dt) => {
       debugView?.update(flow.round, loop.paused);
       flow.render(alpha, dt);
+      mutedBadge.update(sound);
     },
   );
   if (__DEV__) setupDebugKeys(flow, loop, debugView);
