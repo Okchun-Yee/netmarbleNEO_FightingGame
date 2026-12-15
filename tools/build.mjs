@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import * as esbuild from 'esbuild';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -41,13 +42,14 @@ async function build() {
 
   const resources = await Promise.all(
     (await readResourceList()).map(async (path) => {
-      const base64 = (await readResource(path)).toString('base64');
+      // 모델은 압축하면 크게 줄어든다. 브라우저에 들어 있는 DecompressionStream으로 푼다.
+      const base64 = gzipSync(await readResource(path), { level: 9 }).toString('base64');
       return `<script type="text/plain" data-resource="${path}">${base64}</script>`;
     }),
   );
 
   // 코드 안의 문자열이 인라인 <script>를 일찍 닫지 않게 한다.
-  const code = (await bundle({ minify: true })).replaceAll('</script', '<\\/script');
+  const code = (await bundle({ minify: true, define: { __DEV__: 'false' } })).replaceAll('</script', '<\\/script');
   const output = html.replace(
     SCRIPT_TAG,
     () => `${resources.join('\n')}\n<script type="module">${code}</script>`,
@@ -62,7 +64,7 @@ async function build() {
 async function handleRequest(url) {
   if (url === '/') return ['text/html; charset=utf-8', await readHtml()];
   if (url === '/main.js') {
-    return ['text/javascript; charset=utf-8', await bundle({ sourcemap: 'inline' })];
+    return ['text/javascript; charset=utf-8', await bundle({ sourcemap: 'inline', define: { __DEV__: 'true' } })];
   }
   if (url.startsWith('/resources/')) {
     const path = url.slice('/resources/'.length);

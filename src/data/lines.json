@@ -1,0 +1,69 @@
+{
+  "swordsman": {
+    "portrait": "Icons/Thumbnail_character/소드맨_기본.webp",
+    "behind": [
+      "방패가 조금 늦었을 뿐이야. 다음 판은 내가 가져간다.",
+      "좋아, 몸은 다 풀렸어. 이제부터가 진짜다."
+    ],
+    "even": [
+      "방심했군. 마지막 판은 절대 안 놓쳐.",
+      "한 번 더! 이번엔 끝까지 막아 낸다."
+    ]
+  },
+  "witch": {
+    "portrait": "Icons/Thumbnail_character/위치_기본.webp",
+    "behind": [
+      "어라? 주문을 하나 빼먹었나 봐. 다음엔 제대로 보여 줄게!",
+      "흥, 연습 한 판이었어. 이제 진짜 마법이야."
+    ],
+    "even": [
+      "거리만 잘 재면 돼. 마지막 판은 내 거야!",
+      "으으, 방금 건 실수야. 다음 판은 이긴다!"
+    ]
+  },
+  "kona": {
+    "portrait": "Icons/Thumbnail_imagen/코나_Kona.webp",
+    "behind": [
+      "으앙, 아직 안 끝났어! 다음엔 꼭 이길 거야!"
+    ],
+    "even": [
+      "아까는 이겼잖아. 이번에도 이길 수 있어!"
+    ]
+  },
+  "piyo": {
+    "portrait": "Icons/Thumbnail_imagen/피요_WoodenFairy.webp",
+    "behind": [
+      "찌르기가 덜 날카로웠나 봐. 다음엔 세 번 다 맞힐 거야."
+    ],
+    "even": [
+      "숲의 나무는 쉽게 쓰러지지 않아. 한 판 더!"
+    ]
+  },
+  "cawcaw": {
+    "portrait": "Icons/Thumbnail_imagen/카우카우_Cawcaw_Darkness.webp",
+    "behind": [
+      "실례, 몸풀기였습니다. 이제부터 진심으로 상대해 드리지요."
+    ],
+    "even": [
+      "깃털이 조금 흐트러졌군요. 마지막 판은 제가 가져가겠습니다."
+    ]
+  },
+  "reindeer": {
+    "portrait": "Icons/Thumbnail_imagen/순록현자_Reindeersage.webp",
+    "behind": [
+      "제법이구나. 하지만 숲의 지혜는 이제부터다."
+    ],
+    "even": [
+      "좋다. 마지막 판에서 모든 것을 보여 주마."
+    ]
+  },
+  "relixx": {
+    "portrait": "Icons/Thumbnail_imagen/천사씨_Relixx.webp",
+    "behind": [
+      "빛이 잠시 흐려졌을 뿐이에요. 다음엔 날개를 펼치겠어요."
+    ],
+    "even": [
+      "여기까지 온 분은 오랜만이네요. 마지막 판, 진심으로 가겠습니다."
+    ]
+  }
+}

@@ -1,0 +1,725 @@
+{
+  "sword_thrust": {
+    "base": "shield_idle",
+    "duration": 0.833,
+    "keys": [
+      {
+        "time": 0.04,
+        "height": -0.03,
+        "bones": {
+          "Hips": [4, -40, 2],
+          "Head": [0, 32, -1],
+          "RightArm": [48, 0, 90],
+          "RightForeArm": [0, 85, 0],
+          "RightHand": [0, -30, 0],
+          "LeftArm": [-60, 0, -90],
+          "LeftForeArm": [0, -10, 0],
+          "LeftUpLeg": [-20, 0, 0],
+          "LeftLeg": [18, 0, 0],
+          "RightUpLeg": [-2, 0, 0],
+          "RightLeg": [14, 0, 0]
+        }
+      },
+      {
+        "time": 0.1,
+        "height": -0.07,
+        "bones": {
+          "Hips": [12, 22, 0],
+          "Head": [-10, -18, 0],
+          "RightArm": [-24, 0, 90],
+          "RightForeArm": [0, 18, 0],
+          "RightHand": [0, -30, 0],
+          "LeftArm": [10, 0, -90],
+          "LeftForeArm": [0, -50, 0],
+          "LeftUpLeg": [-48, 0, 0],
+          "LeftLeg": [36, 0, 0],
+          "RightUpLeg": [18, 0, 0],
+          "RightLeg": [6, 0, 0],
+          "RightFoot": [-18, 0, 0]
+        }
+      },
+      {
+        "time": 0.2,
+        "height": -0.08,
+        "bones": {
+          "Hips": [14, 25, 0],
+          "Head": [-12, -20, 0],
+          "RightArm": [-28, 0, 90],
+          "RightForeArm": [0, 14, 0],
+          "RightHand": [0, -28, 0],
+          "LeftArm": [14, 0, -90],
+          "LeftForeArm": [0, -50, 0],
+          "LeftUpLeg": [-50, 0, 0],
+          "LeftLeg": [36, 0, 0],
+          "RightUpLeg": [18, 0, 0],
+          "RightLeg": [8, 0, 0],
+          "RightFoot": [-20, 0, 0]
+        }
+      },
+      {
+        "time": 0.4,
+        "height": -0.03,
+        "bones": {
+          "Hips": [8, -12, 1],
+          "Head": [-3, 8, 0],
+          "RightArm": [12, 0, 90],
+          "RightForeArm": [0, 45, 0],
+          "RightHand": [0, -12, 0],
+          "LeftArm": [-35, 0, -90],
+          "LeftForeArm": [0, -10, 0],
+          "LeftUpLeg": [-24, 0, 0],
+          "LeftLeg": [16, 0, 0],
+          "RightUpLeg": [4, 0, 0],
+          "RightLeg": [6, 0, 0],
+          "RightFoot": [-6, 0, 0]
+        }
+      }
+    ]
+  },
+  "kona_guard": {
+    "base": "kona_idle",
+    "duration": 0.3,
+    "keys": [
+      {
+        "time": 0.12,
+        "height": -0.1,
+        "bones": {
+          "Hips": [24, 0, 0],
+          "Head": [4, 0, 0],
+          "LeftArm": [-75, 0, -90],
+          "LeftForeArm": [0, -110, 0],
+          "RightArm": [-75, 0, 90],
+          "RightForeArm": [0, 110, 0],
+          "LeftUpLeg": [-62, 0, 0],
+          "LeftLeg": [72, 0, 0],
+          "RightUpLeg": [-36, 0, 0],
+          "RightLeg": [58, 0, 0]
+        }
+      }
+    ]
+  },
+  "sword_jump_thrust": {
+    "base": "jump_air",
+    "duration": 1.6,
+    "keys": [
+      {
+        "time": 0.04,
+        "bones": {
+          "Hips": [10, -30, 0],
+          "Head": [0, 24, 0],
+          "RightArm": [50, 0, 90],
+          "RightForeArm": [0, 80, 0],
+          "RightHand": [0, -20, 0],
+          "LeftArm": [-50, 0, -90],
+          "LeftForeArm": [0, -10, 0]
+        }
+      },
+      {
+        "time": 0.1,
+        "bones": {
+          "Hips": [34, 18, 0],
+          "Head": [-22, -14, 0],
+          "RightArm": [14, 0, 90],
+          "RightForeArm": [0, 12, 0],
+          "RightHand": [0, -25, 0],
+          "LeftArm": [40, 0, -90],
+          "LeftForeArm": [0, -40, 0],
+          "LeftUpLeg": [-70, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [10, 0, 0],
+          "RightLeg": [35, 0, 0]
+        }
+      },
+      {
+        "time": 1.5,
+        "bones": {
+          "Hips": [34, 18, 0],
+          "Head": [-22, -14, 0],
+          "RightArm": [14, 0, 90],
+          "RightForeArm": [0, 12, 0],
+          "RightHand": [0, -25, 0],
+          "LeftArm": [40, 0, -90],
+          "LeftForeArm": [0, -40, 0],
+          "LeftUpLeg": [-70, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [10, 0, 0],
+          "RightLeg": [35, 0, 0]
+        }
+      }
+    ]
+  },
+  "sword_jump_slam": {
+    "base": "jump_air",
+    "duration": 1.6,
+    "keys": [
+      {
+        "time": 0.12,
+        "bones": {
+          "Hips": [-14, -8, 0],
+          "Head": [16, 6, 0],
+          "RightArm": [-165, 0, 90],
+          "RightForeArm": [0, 25, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-150, 0, -90],
+          "LeftForeArm": [0, -35, 0],
+          "LeftUpLeg": [-50, 0, 0],
+          "LeftLeg": [90, 0, 0],
+          "RightUpLeg": [-30, 0, 0],
+          "RightLeg": [100, 0, 0]
+        }
+      },
+      {
+        "time": 0.19,
+        "bones": {
+          "Hips": [-14, -8, 0],
+          "Head": [16, 6, 0],
+          "RightArm": [-165, 0, 90],
+          "RightForeArm": [0, 25, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-150, 0, -90],
+          "LeftForeArm": [0, -35, 0],
+          "LeftUpLeg": [-50, 0, 0],
+          "LeftLeg": [90, 0, 0],
+          "RightUpLeg": [-30, 0, 0],
+          "RightLeg": [100, 0, 0]
+        }
+      },
+      {
+        "time": 0.26,
+        "bones": {
+          "Hips": [38, 6, 0],
+          "Head": [-18, -4, 0],
+          "RightArm": [-20, 0, 90],
+          "RightForeArm": [0, 10, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-30, 0, -90],
+          "LeftForeArm": [0, -30, 0],
+          "LeftUpLeg": [-60, 0, 0],
+          "LeftLeg": [80, 0, 0],
+          "RightUpLeg": [-10, 0, 0],
+          "RightLeg": [70, 0, 0]
+        }
+      },
+      {
+        "time": 1.5,
+        "bones": {
+          "Hips": [38, 6, 0],
+          "Head": [-18, -4, 0],
+          "RightArm": [-20, 0, 90],
+          "RightForeArm": [0, 10, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-30, 0, -90],
+          "LeftForeArm": [0, -30, 0],
+          "LeftUpLeg": [-60, 0, 0],
+          "LeftLeg": [80, 0, 0],
+          "RightUpLeg": [-10, 0, 0],
+          "RightLeg": [70, 0, 0]
+        }
+      }
+    ]
+  },
+  "sword_slam_land": {
+    "base": "shield_idle",
+    "duration": 0.5,
+    "keys": [
+      {
+        "time": 0.01,
+        "height": -0.3,
+        "bones": {
+          "Hips": [48, 6, 0],
+          "Head": [-20, -4, 0],
+          "RightArm": [0, 0, 90],
+          "RightForeArm": [0, 8, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-10, 0, -90],
+          "LeftForeArm": [0, -40, 0],
+          "LeftUpLeg": [-110, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [-50, 0, 0],
+          "RightLeg": [95, 0, 0],
+          "LeftFoot": [-20, 0, 0]
+        }
+      },
+      {
+        "time": 0.3,
+        "height": -0.3,
+        "bones": {
+          "Hips": [48, 6, 0],
+          "Head": [-20, -4, 0],
+          "RightArm": [0, 0, 90],
+          "RightForeArm": [0, 8, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-10, 0, -90],
+          "LeftForeArm": [0, -40, 0],
+          "LeftUpLeg": [-110, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [-50, 0, 0],
+          "RightLeg": [95, 0, 0],
+          "LeftFoot": [-20, 0, 0]
+        }
+      }
+    ]
+  },
+  "witch_jump_thrust": {
+    "base": "jump_air",
+    "duration": 1.6,
+    "keys": [
+      {
+        "time": 0.04,
+        "bones": {
+          "Hips": [10, -30, 0],
+          "Head": [0, 24, 0],
+          "RightArm": [38, 2, 65],
+          "RightForeArm": [-38, 122, -3],
+          "RightHand": [30, -8, -9],
+          "LeftArm": [-50, 0, -90],
+          "LeftForeArm": [0, -10, 0]
+        }
+      },
+      {
+        "time": 0.07,
+        "bones": {
+          "Hips": [20, -6, 0],
+          "Head": [-8, 4, 0],
+          "RightArm": [26, 15, 77],
+          "RightForeArm": [-25, 120, 20],
+          "RightHand": [15, -61, -12],
+          "LeftArm": [-50, 0, -90],
+          "LeftForeArm": [0, -10, 0]
+        }
+      },
+      {
+        "time": 0.1,
+        "bones": {
+          "Hips": [34, 18, 0],
+          "Head": [-22, -14, 0],
+          "RightArm": [-30, -6, 114],
+          "RightForeArm": [-39, 39, 23],
+          "RightHand": [11, -64, 0],
+          "LeftArm": [40, 0, -90],
+          "LeftForeArm": [0, -40, 0],
+          "LeftUpLeg": [-70, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [10, 0, 0],
+          "RightLeg": [35, 0, 0]
+        }
+      },
+      {
+        "time": 1.5,
+        "bones": {
+          "Hips": [34, 18, 0],
+          "Head": [-22, -14, 0],
+          "RightArm": [-30, -6, 114],
+          "RightForeArm": [-39, 39, 23],
+          "RightHand": [11, -64, 0],
+          "LeftArm": [40, 0, -90],
+          "LeftForeArm": [0, -40, 0],
+          "LeftUpLeg": [-70, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [10, 0, 0],
+          "RightLeg": [35, 0, 0]
+        }
+      }
+    ]
+  },
+  "witch_jump_slam": {
+    "base": "jump_air",
+    "duration": 1.6,
+    "keys": [
+      {
+        "time": 0.12,
+        "bones": {
+          "Hips": [-14, -8, 0],
+          "Head": [16, 6, 0],
+          "RightArm": [-165, 0, 90],
+          "RightForeArm": [0, 25, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-150, 0, -90],
+          "LeftForeArm": [0, -35, 0],
+          "LeftUpLeg": [-50, 0, 0],
+          "LeftLeg": [90, 0, 0],
+          "RightUpLeg": [-30, 0, 0],
+          "RightLeg": [100, 0, 0]
+        }
+      },
+      {
+        "time": 0.19,
+        "bones": {
+          "Hips": [-14, -8, 0],
+          "Head": [16, 6, 0],
+          "RightArm": [-165, 0, 90],
+          "RightForeArm": [0, 25, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-150, 0, -90],
+          "LeftForeArm": [0, -35, 0],
+          "LeftUpLeg": [-50, 0, 0],
+          "LeftLeg": [90, 0, 0],
+          "RightUpLeg": [-30, 0, 0],
+          "RightLeg": [100, 0, 0]
+        }
+      },
+      {
+        "time": 0.26,
+        "bones": {
+          "Hips": [38, 6, 0],
+          "Head": [-18, -4, 0],
+          "RightArm": [-20, 0, 90],
+          "RightForeArm": [0, 10, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-30, 0, -90],
+          "LeftForeArm": [0, -30, 0],
+          "LeftUpLeg": [-60, 0, 0],
+          "LeftLeg": [80, 0, 0],
+          "RightUpLeg": [-10, 0, 0],
+          "RightLeg": [70, 0, 0]
+        }
+      },
+      {
+        "time": 1.5,
+        "bones": {
+          "Hips": [38, 6, 0],
+          "Head": [-18, -4, 0],
+          "RightArm": [-20, 0, 90],
+          "RightForeArm": [0, 10, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-30, 0, -90],
+          "LeftForeArm": [0, -30, 0],
+          "LeftUpLeg": [-60, 0, 0],
+          "LeftLeg": [80, 0, 0],
+          "RightUpLeg": [-10, 0, 0],
+          "RightLeg": [70, 0, 0]
+        }
+      }
+    ]
+  },
+  "witch_slam_land": {
+    "base": "witch_idle_stand",
+    "duration": 0.5,
+    "keys": [
+      {
+        "time": 0.01,
+        "height": -0.3,
+        "bones": {
+          "Hips": [48, 6, 0],
+          "Head": [-20, -4, 0],
+          "RightArm": [0, 0, 90],
+          "RightForeArm": [0, 8, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-10, 0, -90],
+          "LeftForeArm": [0, -40, 0],
+          "LeftUpLeg": [-110, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [-50, 0, 0],
+          "RightLeg": [95, 0, 0],
+          "LeftFoot": [-20, 0, 0]
+        }
+      },
+      {
+        "time": 0.3,
+        "height": -0.3,
+        "bones": {
+          "Hips": [48, 6, 0],
+          "Head": [-20, -4, 0],
+          "RightArm": [0, 0, 90],
+          "RightForeArm": [0, 8, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-10, 0, -90],
+          "LeftForeArm": [0, -40, 0],
+          "LeftUpLeg": [-110, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [-50, 0, 0],
+          "RightLeg": [95, 0, 0],
+          "LeftFoot": [-20, 0, 0]
+        }
+      }
+    ]
+  },
+  "piyo_guard": {
+    "base": "piyo_idle",
+    "duration": 0.3,
+    "keys": [
+      {
+        "time": 0.12,
+        "height": -0.1,
+        "bones": {
+          "Hips": [24, 0, 0],
+          "Head": [4, 0, 0],
+          "LeftArm": [-75, 0, -90],
+          "LeftForeArm": [0, -110, 0],
+          "RightArm": [-75, 0, 90],
+          "RightForeArm": [0, 110, 0],
+          "LeftUpLeg": [-62, 0, 0],
+          "LeftLeg": [72, 0, 0],
+          "RightUpLeg": [-36, 0, 0],
+          "RightLeg": [58, 0, 0]
+        }
+      }
+    ]
+  },
+  "cawcaw_guard": {
+    "base": "cawcaw_idle",
+    "duration": 0.3,
+    "keys": [
+      {
+        "time": 0.12,
+        "height": -0.1,
+        "bones": {
+          "Hips": [24, 0, 0],
+          "Head": [4, 0, 0],
+          "LeftArm": [-75, 0, -90],
+          "LeftForeArm": [0, -110, 0],
+          "RightArm": [-75, 0, 90],
+          "RightForeArm": [0, 110, 0],
+          "LeftUpLeg": [-62, 0, 0],
+          "LeftLeg": [72, 0, 0],
+          "RightUpLeg": [-36, 0, 0],
+          "RightLeg": [58, 0, 0]
+        }
+      }
+    ]
+  },
+  "reindeer_guard": {
+    "base": "reindeer_idle",
+    "duration": 0.3,
+    "keys": [
+      {
+        "time": 0.12,
+        "height": -0.1,
+        "bones": {
+          "Hips": [24, 0, 0],
+          "Head": [4, 0, 0],
+          "LeftArm": [-75, 0, -90],
+          "LeftForeArm": [0, -110, 0],
+          "RightArm": [-75, 0, 90],
+          "RightForeArm": [0, 110, 0],
+          "LeftUpLeg": [-62, 0, 0],
+          "LeftLeg": [72, 0, 0],
+          "RightUpLeg": [-36, 0, 0],
+          "RightLeg": [58, 0, 0]
+        }
+      }
+    ]
+  },
+  "relixx_guard": {
+    "base": "relixx_idle",
+    "duration": 0.3,
+    "keys": [
+      {
+        "time": 0.12,
+        "height": -0.1,
+        "bones": {
+          "Hips": [24, 0, 0],
+          "Head": [4, 0, 0],
+          "LeftArm": [-75, 0, -90],
+          "LeftForeArm": [0, -110, 0],
+          "RightArm": [-75, 0, 90],
+          "RightForeArm": [0, 110, 0],
+          "LeftUpLeg": [-62, 0, 0],
+          "LeftLeg": [72, 0, 0],
+          "RightUpLeg": [-36, 0, 0],
+          "RightLeg": [58, 0, 0]
+        }
+      }
+    ]
+  },
+  "relixx_fold": {
+    "base": "relixx_idle",
+    "duration": 0.5,
+    "keys": [
+      {
+        "time": 0.12, "height": -0.28,
+        "bones": {
+          "Hips": [34, 0, 0],
+          "Head": [-14, 0, 0],
+          "LeftArm": [-60, 0, -60],
+          "LeftForeArm": [0, -130, 0],
+          "RightArm": [-60, 0, 60],
+          "RightForeArm": [0, 130, 0],
+          "LeftUpLeg": [-85, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [95, 0, 0]
+        }
+      },
+      {
+        "time": 0.4, "height": -0.28,
+        "bones": {
+          "Hips": [34, 0, 0],
+          "Head": [-14, 0, 0],
+          "LeftArm": [-60, 0, -60],
+          "LeftForeArm": [0, -130, 0],
+          "RightArm": [-60, 0, 60],
+          "RightForeArm": [0, 130, 0],
+          "LeftUpLeg": [-85, 0, 0],
+          "LeftLeg": [95, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [95, 0, 0]
+        }
+      }
+    ]
+  },
+  "relixx_glide": {
+    "base": "relixx_idle",
+    "duration": 1.833,
+    "keys": [
+      {
+        "time": 0.1, "height": 0.05,
+        "bones": {
+          "Hips": [-18, 0, 0],
+          "Head": [16, 0, 0],
+          "LeftArm": [-40, 0, -70],
+          "LeftForeArm": [0, -40, 0],
+          "RightArm": [-40, 0, 70],
+          "RightForeArm": [0, 40, 0],
+          "LeftUpLeg": [-45, 0, 0],
+          "LeftLeg": [40, 0, 0],
+          "RightUpLeg": [-10, 0, 0],
+          "RightLeg": [50, 0, 0]
+        }
+      },
+      {
+        "time": 0.27, "height": 0,
+        "bones": {
+          "Hips": [-18, 0, 0],
+          "Head": [16, 0, 0],
+          "LeftArm": [-40, 0, -70],
+          "LeftForeArm": [0, -40, 0],
+          "RightArm": [-40, 0, 70],
+          "RightForeArm": [0, 40, 0],
+          "LeftUpLeg": [-45, 0, 0],
+          "LeftLeg": [40, 0, 0],
+          "RightUpLeg": [-10, 0, 0],
+          "RightLeg": [50, 0, 0]
+        }
+      },
+      {
+        "time": 0.4, "height": -0.4,
+        "bones": {
+          "Hips": [52, 0, 0],
+          "Head": [-40, 0, 0],
+          "LeftArm": [40, 0, -60],
+          "LeftForeArm": [0, -10, 0],
+          "RightArm": [40, 0, 60],
+          "RightForeArm": [0, 10, 0],
+          "LeftUpLeg": [-120, 0, 0],
+          "LeftLeg": [115, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [120, 0, 0]
+        }
+      },
+      {
+        "time": 0.63, "height": -0.4,
+        "bones": {
+          "Hips": [52, 0, 0],
+          "Head": [-40, 0, 0],
+          "LeftArm": [40, 0, -60],
+          "LeftForeArm": [0, -10, 0],
+          "RightArm": [40, 0, 60],
+          "RightForeArm": [0, 10, 0],
+          "LeftUpLeg": [-120, 0, 0],
+          "LeftLeg": [115, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [120, 0, 0]
+        }
+      },
+      {
+        "time": 0.7, "height": -0.38,
+        "bones": {
+          "Hips": [82, 0, 0],
+          "Head": [-62, 0, 0],
+          "LeftArm": [55, 0, -55],
+          "LeftForeArm": [0, -5, 0],
+          "RightArm": [55, 0, 55],
+          "RightForeArm": [0, 5, 0],
+          "LeftUpLeg": [-10, 0, 0],
+          "LeftLeg": [25, 0, 0],
+          "RightUpLeg": [5, 0, 0],
+          "RightLeg": [10, 0, 0]
+        }
+      },
+      {
+        "time": 1.06, "height": -0.38,
+        "bones": {
+          "Hips": [82, 0, 0],
+          "Head": [-62, 0, 0],
+          "LeftArm": [55, 0, -55],
+          "LeftForeArm": [0, -5, 0],
+          "RightArm": [55, 0, 55],
+          "RightForeArm": [0, 5, 0],
+          "LeftUpLeg": [-10, 0, 0],
+          "LeftLeg": [25, 0, 0],
+          "RightUpLeg": [5, 0, 0],
+          "RightLeg": [10, 0, 0]
+        }
+      },
+      {
+        "time": 1.25, "height": -0.36,
+        "bones": {
+          "Hips": [52, 0, 0],
+          "Head": [-40, 0, 0],
+          "LeftArm": [40, 0, -60],
+          "LeftForeArm": [0, -10, 0],
+          "RightArm": [40, 0, 60],
+          "RightForeArm": [0, 10, 0],
+          "LeftUpLeg": [-120, 0, 0],
+          "LeftLeg": [115, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [120, 0, 0]
+        }
+      },
+      {
+        "time": 1.6, "height": -0.3,
+        "bones": {
+          "Hips": [52, 0, 0],
+          "Head": [-40, 0, 0],
+          "LeftArm": [40, 0, -60],
+          "LeftForeArm": [0, -10, 0],
+          "RightArm": [40, 0, 60],
+          "RightForeArm": [0, 10, 0],
+          "LeftUpLeg": [-120, 0, 0],
+          "LeftLeg": [115, 0, 0],
+          "RightUpLeg": [-60, 0, 0],
+          "RightLeg": [120, 0, 0]
+        }
+      }
+    ]
+  },
+  "relixx_judge": {
+    "base": "relixx_idle",
+    "duration": 1.0,
+    "keys": [
+      {
+        "time": 0.2, "height": -0.05,
+        "bones": {
+          "Hips": [-14, -10, 0],
+          "Head": [12, 8, 0],
+          "RightArm": [-160, 0, 90],
+          "RightForeArm": [0, 20, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-20, 0, -60],
+          "LeftForeArm": [0, -30, 0],
+          "LeftUpLeg": [-30, 0, 0],
+          "LeftLeg": [30, 0, 0],
+          "RightUpLeg": [10, 0, 0],
+          "RightLeg": [20, 0, 0]
+        }
+      },
+      {
+        "time": 0.9, "height": -0.05,
+        "bones": {
+          "Hips": [-14, -10, 0],
+          "Head": [12, 8, 0],
+          "RightArm": [-160, 0, 90],
+          "RightForeArm": [0, 20, 0],
+          "RightHand": [0, 0, 0],
+          "LeftArm": [-20, 0, -60],
+          "LeftForeArm": [0, -30, 0],
+          "LeftUpLeg": [-30, 0, 0],
+          "LeftLeg": [30, 0, 0],
+          "RightUpLeg": [10, 0, 0],
+          "RightLeg": [20, 0, 0]
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "swordsman": {
+    "role": "근접",
+    "summary": "방패로 막고 검으로 몰아칩니다. 처음이라면 추천합니다.",
+    "traits": [["공격 거리", "짧음"], ["데미지", "높음"], ["난이도", "쉬움"]],
+    "ending": "소드맨은 방패를 내려놓고 성길을 따라 돌아갑니다.",
+    "portraits": {
+      "calm": "Icons/Thumbnail_character/소드맨_0.webp",
+      "joy": "Icons/Thumbnail_character/소드맨_기쁨.webp",
+      "sad": "Icons/Thumbnail_character/소드맨_슬픔.webp",
+      "awe": "Icons/Thumbnail_character/소드맨_감탄.webp"
+    },
+    "moves": {
+      "sword_lll": "가장 빠른 콤보. 마지막에 넘어뜨리기",
+      "sword_lhh": "크게 베어 넘어뜨리기",
+      "sword_hhh": "세 번 베고 마지막에 넘어뜨리기",
+      "sword_thrust_combo": "긴 찌르기",
+      "parry_throw": "패링 성공 후 검기 날리기",
+      "special": "특수공격: 파고들며 크게 베기"
+    }
+  },
+  "witch": {
+    "role": "원거리",
+    "summary": "마법으로 거리를 벌리고 견제합니다. 거리를 잘 재야 합니다.",
+    "traits": [["공격 거리", "긺"], ["데미지", "보통"], ["난이도", "어려움"]],
+    "ending": "위치는 숲의 빛을 모자에 담아 길을 나섭니다.",
+    "portraits": {
+      "calm": "Icons/Thumbnail_character/위치_0.webp",
+      "joy": "Icons/Thumbnail_character/위치_기쁨.webp",
+      "sad": "Icons/Thumbnail_character/위치_슬픔.webp",
+      "awe": "Icons/Thumbnail_character/위치_감탄.webp"
+    },
+    "moves": {
+      "witch_lll": "마법탄 세 발. 마지막 탄이 넘어뜨림",
+      "witch_lhh": "상대 위로 작은 메테오",
+      "witch_charge_light": "모아서 큰 마법탄",
+      "witch_charge_heavy": "모아서 앞쪽 멀리까지 얼음 솟아오르기",
+      "parry_throw": "패링 성공 후 얼음 창",
+      "special": "특수공격: 공중에서 메테오 떨어뜨리기"
+    }
+  }
+}
